@@ -13,6 +13,7 @@ class Factory extends \JsonSchema\Constraints\Factory
         'schema' => Draft2020Constraint::class,
         'additionalProperties' => AdditionalPropertiesConstraint::class,
         'unevaluatedProperties' => UnevaluatedPropertiesConstraint::class,
+        'unevaluatedItems' => UnevaluatedItemsConstraint::class,
         'dependentSchemas' => DependentSchemasConstraint::class,
         'dependentRequired' => DependentRequiredConstraint::class,
         'dependencies' => DependenciesConstraint::class,
