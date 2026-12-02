@@ -65,6 +65,7 @@ class Draft2020Constraint extends Constraint
         $this->checkForKeyword('oneOf', $value, $schema, $path, $i);
         $this->checkForKeyword('ifThenElse', $value, $schema, $path, $i);
         $this->checkForKeyword('unevaluatedProperties', $value, $schema, $path, $i);
+        $this->checkForKeyword('unevaluatedItems', $value, $schema, $path, $i);
 
         $this->checkForKeyword('additionalProperties', $value, $schema, $path, $i);
         $this->checkForKeyword('prefixItems', $value, $schema, $path, $i);
