@@ -257,6 +257,7 @@ class JsonSchemaTestSuiteTest extends TestCase
             '[draft6/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid',
             '[draft7/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid',
             '[draft2019-09/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid',
+            '[draft2020-12/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid',
 
             // Optional: float-overflow — PHP float precision differs from the ECMAScript model
             '[draft4/optional/float-overflow.json]: all integers are multiples of 0.5, if overflow is handled: valid if optional overflow handling is implemented is expected to be valid',
