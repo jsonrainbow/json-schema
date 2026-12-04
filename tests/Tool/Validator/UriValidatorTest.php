@@ -37,18 +37,37 @@ class UriValidatorTest extends TestCase
         yield 'File URI with implicit localhost (empty host)' => ['uri' => 'file:///path/to/file.txt'];
         yield 'File URI with explicit host' => ['uri' => 'file://some-host/path/to/file.txt'];
         yield 'File URI without any host' => ['uri' => 'file:/path/to/file.txt'];
+        yield 'Unregistered scheme' => ['uri' => 'foo:bar'];
+        yield 'Scheme in upper case' => ['uri' => 'HTTP://example.com'];
+        yield 'Tag URI' => ['uri' => 'tag:example.com,2020:x'];
+        yield 'Sub-delimiter in a reg-name' => ['uri' => 'http://a!b.com/'];
+        yield 'Percent-encoded reg-name' => ['uri' => 'http://%65xample.com/'];
+        yield 'Empty segment in a reg-name' => ['uri' => 'https://example..com'];
+        yield 'IPvFuture literal' => ['uri' => 'http://[v1.fe]/'];
+        yield 'Empty user in the userinfo' => ['uri' => 'http://:p@h/'];
+        yield 'Empty authority' => ['uri' => 'http://'];
+        yield 'Empty authority followed by a path' => ['uri' => 'http:///x'];
+        yield 'Port with more than five digits' => ['uri' => 'https://example.com:65536'];
+        yield 'Only a scheme' => ['uri' => 'mailto:'];
+        yield 'Mailto with only a query' => ['uri' => 'mailto:?to=user@example.com'];
+        yield 'Mailto with several addresses' => ['uri' => 'mailto:a@example.com,b@example.com'];
     }
 
     public function invalidUriDataProvider(): \Generator
     {
         yield 'Invalid schema' => ['uri' => 'ht!tp://example.com'];
         yield 'Missing schema' => ['uri' => '://example.com'];
-        yield 'Double dot in domain' => ['uri' => 'https://example..com'];
-        yield 'To high of a port number' => ['uri' => 'https://example.com:65536'];
         yield 'Invalid path characters with "<>"' => ['uri' => 'http://example.com/<>'];
         yield 'Invalid path characters with "{}"' => ['uri' => 'http://example.com/{bad}'];
         yield 'Invalid path characters with "^"' => ['uri' => 'http://example.com/^invalid'];
-        yield 'Only mailto:' => ['uri' => 'mailto:'];
-        yield 'Invalid email used in mailto:' => ['uri' => 'mailto:user@.com'];
+        yield 'Trailing new line' => ['uri' => "http://foo.bar/\n"];
+        yield 'Lone percent sign' => ['uri' => 'http://example.com/%'];
+        yield 'Incomplete percent-encoding triplet' => ['uri' => 'http://example.com/%A'];
+        yield 'Percent-encoding with non-hex digits' => ['uri' => 'http://example.com/%6G'];
+        yield 'Square bracket in the userinfo' => ['uri' => 'https://[@example.org/test.txt'];
+        yield 'Leading zero in the IPv4 part of an IPv6 literal' => ['uri' => 'http://[::ffff:01.2.3.4]'];
+        yield 'Relative reference' => ['uri' => '/path'];
+        yield 'Network-path reference' => ['uri' => '//example.com'];
+        yield 'Empty string' => ['uri' => ''];
     }
 }
