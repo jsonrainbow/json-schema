@@ -4,22 +4,13 @@ declare(strict_types=1);
 
 namespace JsonSchema\Tool\Validator;
 
+/**
+ * Validates a relative reference as defined by RFC 3986, section 4.2.
+ */
 class RelativeReferenceValidator
 {
     public static function isValid(string $ref): bool
     {
-        if (!Rfc3986::isUriReference($ref)) {
-            return false;
-        }
-
-        if (preg_match('/^(http|https):\/\//', $ref)) {
-            return false; // Absolute URI
-        }
-
-        if (preg_match('/^\/\/\/[^\/]/', $ref)) {
-            return false; // Invalid authority with three slashes
-        }
-
-        return true;
+        return Rfc3986::isRelativeReference($ref);
     }
 }
