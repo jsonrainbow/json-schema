@@ -12,40 +12,12 @@ class RelativeReferenceValidator
             return false;
         }
 
-        // Relative reference pattern as per RFC 3986, Section 4.1
-        $pattern = '/^(([^\/?#]+):)?(\/\/([^\/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?$/';
-
-        if (preg_match($pattern, $ref) !== 1) {
-            return false;
-        }
-
-        // Additional checks for invalid cases
-        if (strpos($ref, '\\') !== false) {
-            return false; // Backslashes are not allowed in URI references
-        }
-
         if (preg_match('/^(http|https):\/\//', $ref)) {
             return false; // Absolute URI
         }
 
-        if (preg_match('/^:\/\//', $ref)) {
-            return false; // Missing scheme in authority
-        }
-
-        if (preg_match('/^:\//', $ref)) {
-            return false; // Invalid scheme separator
-        }
-
         if (preg_match('/^\/\/\/[^\/]/', $ref)) {
             return false; // Invalid authority with three slashes
-        }
-
-        if (preg_match('/\s/', $ref)) {
-            return false; // Spaces are not allowed in URIs
-        }
-
-        if (preg_match('/%(?![0-9A-Fa-f]{2})/', $ref)) {
-            return false; // A percent sign must introduce a two digit hexadecimal triplet
         }
 
         return true;
