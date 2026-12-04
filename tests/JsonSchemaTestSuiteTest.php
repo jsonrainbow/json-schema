@@ -134,6 +134,7 @@ class JsonSchemaTestSuiteTest extends TestCase
             // Draft-04 in strict mode: PHP does not natively support arbitrary-precision integers and its float precision differs from the ECMAScript model
             '[draft4/optional/bignum.json]: integer: a bignum is an integer is expected to be valid (strict mode)',
             '[draft4/optional/bignum.json]: integer: a negative bignum is an integer is expected to be valid (strict mode)',
+            '[draft4/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid (strict mode)',
             '[draft4/optional/float-overflow.json]: all integers are multiples of 0.5, if overflow is handled: valid if optional overflow handling is implemented is expected to be valid (strict mode)',
             // Draft-04 in strict mode: the format implementation shares the limitations of the other drafts
             '[draft4/optional/format/hostname.json]: validation of host names: exceeds maximum overall length (256) is expected to be invalid (strict mode)',
