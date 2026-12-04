@@ -320,6 +320,7 @@ class JsonSchemaTestSuiteTest extends TestCase
 
         if ($this->is32Bit()) {
             $skip[] = '[draft4/multipleOf.json]: small multiple of large integer: any integer is a multiple of 1e-8 is expected to be valid'; // Test case contains a number which doesn't fit in 32 bits
+            $skip[] = '[draft4/multipleOf.json]: small multiple of large integer: any integer is a multiple of 1e-8 is expected to be valid (strict mode)';
         }
 
         return in_array($name, $skip, true);
