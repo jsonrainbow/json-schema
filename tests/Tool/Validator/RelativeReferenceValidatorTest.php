@@ -36,12 +36,15 @@ class RelativeReferenceValidatorTest extends TestCase
         yield 'Percent-encoded triplet in lower case' => ['ref' => '/%c3%a9'];
         yield 'Network-path reference with an empty authority' => ['ref' => '//'];
         yield 'Colon in a segment after a dot-segment' => ['ref' => './a:b'];
+        yield 'Empty authority followed by a path' => ['ref' => '///three/slashes'];
+        yield 'Empty string' => ['ref' => ''];
     }
 
     public function invalidRelativeReferenceDataProvider(): \Generator
     {
         yield 'Absolute URI' => ['ref' => 'http://example.com'];
-        yield 'Three slashes' => ['ref' => '///three/slashes'];
+        yield 'Absolute URI with an upper case scheme' => ['ref' => 'HTTP://example.com'];
+        yield 'Absolute URI with an unregistered scheme' => ['ref' => 'foo:bar'];
         yield 'Path with spaces' => ['ref' => '/path with spaces'];
         yield 'Lone percent sign' => ['ref' => '/%'];
         yield 'Incomplete percent-encoding triplet' => ['ref' => '/%A'];
