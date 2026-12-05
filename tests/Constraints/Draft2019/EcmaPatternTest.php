@@ -104,6 +104,42 @@ JSON
                 '{"5": "ok"}',
                 true,
             ],
+            '$ does not match before a trailing newline in pattern' => [
+                <<<'JSON'
+                {
+                    "$schema": "https://json-schema.org/draft/2019-09/schema",
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                }
+JSON
+                ,
+                '"5\\n"',
+                false,
+            ],
+            '$ matches at the end of the input in pattern' => [
+                <<<'JSON'
+                {
+                    "$schema": "https://json-schema.org/draft/2019-09/schema",
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                }
+JSON
+                ,
+                '"5"',
+                true,
+            ],
+            '$ does not match before a trailing newline in patternProperties' => [
+                <<<'JSON'
+                {
+                    "$schema": "https://json-schema.org/draft/2019-09/schema",
+                    "patternProperties": {"^[0-9]+$": {"type": "string"}},
+                    "additionalProperties": false
+                }
+JSON
+                ,
+                '{"5\\n": "ok"}',
+                false,
+            ],
         ];
     }
 }
