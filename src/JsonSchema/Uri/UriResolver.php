@@ -115,6 +115,18 @@ class UriResolver implements UriResolverInterface
             return $uri;
         }
         $baseComponents = $this->parse($baseUri);
+
+        // RFC 3986 section 5.2.2: a network-path reference keeps only the scheme of the base
+        if (strpos($uri, '//') === 0) {
+            if (empty($baseComponents['scheme'])) {
+                return $uri;
+            }
+
+            $components['scheme'] = $baseComponents['scheme'];
+            $components['path'] = self::removeDotSegments($path);
+
+            return $this->generate($components);
+        }
         $basePath = $baseComponents['path'];
         if ($path !== '' && $basePath === '' && $baseComponents['authority'] !== '') {
             // RFC 3986 section 5.3: when the base uri has an authority but an empty path,
@@ -170,21 +182,37 @@ class UriResolver implements UriResolverInterface
         }
 
         $dirname = $basePath[strlen($basePath) - 1] === '/' ? $basePath : dirname($basePath);
-        $combined = rtrim($dirname, '/') . '/' . ltrim($relativePath, '/');
-        $combinedSegments = explode('/', $combined);
+
+        return self::removeDotSegments(rtrim($dirname, '/') . '/' . ltrim($relativePath, '/'));
+    }
+
+    /**
+     * Removes the "." and ".." segments of a path, as RFC 3986 section 5.2.4 defines
+     */
+    private static function removeDotSegments(string $path): string
+    {
+        $segments = explode('/', $path);
         $collapsedSegments = [];
-        while ($combinedSegments) {
-            $segment = array_shift($combinedSegments);
+        $segment = null;
+        foreach ($segments as $segment) {
+            if ($segment === '.') {
+                continue;
+            }
             if ($segment === '..') {
-                // RFC 3986 section 5.2.4: a parent segment climbing past the root is
-                // discarded rather than being an error. The leading empty segment of an
-                // absolute path is the root itself, so it is never popped.
+                // A parent segment climbing past the root is discarded rather than being an
+                // error. The leading empty segment of an absolute path is the root itself, so
+                // it is never popped.
                 if ([] !== $collapsedSegments && [''] !== $collapsedSegments) {
                     array_pop($collapsedSegments);
                 }
-            } else {
-                $collapsedSegments[] = $segment;
+                continue;
             }
+            $collapsedSegments[] = $segment;
+        }
+
+        // A path ending in a dot segment still ends in "/", the segment names a directory
+        if ($segment === '.' || $segment === '..') {
+            $collapsedSegments[] = '';
         }
 
         return implode('/', $collapsedSegments);

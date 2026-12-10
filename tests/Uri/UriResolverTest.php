@@ -127,6 +127,32 @@ class UriResolverTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider rfc3986ReferenceResolutionCases
+     */
+    public function testResolveFollowsRfc3986(string $expected, string $uri, string $baseUri): void
+    {
+        $this->assertEquals($expected, $this->resolver->resolve($uri, $baseUri));
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function rfc3986ReferenceResolutionCases(): array
+    {
+        return [
+            // RFC 3986 section 5.2.4: a trailing dot segment leaves the path ending in "/"
+            'trailing parent segment' => ['http://example.com/a/b/', 'x/..', 'http://example.com/a/b/c.json'],
+            'trailing current segment' => ['http://example.com/x/', 'x/.', 'http://example.com/a.json'],
+            'current segment only' => ['http://example.com/a/b/', '.', 'http://example.com/a/b/c'],
+            'parent segment only' => ['http://example.com/a/', '..', 'http://example.com/a/b/c'],
+            'parents up to the root' => ['http://example.com/', '../..', 'http://example.com/a'],
+            // RFC 3986 section 5.2.2: a network-path reference keeps only the scheme of the base
+            'network-path reference' => ['http://other.example.com/b.json', '//other.example.com/b.json', 'http://example.com/a.json'],
+            'network-path reference with dot segments' => ['https://h/a/c?q#f', '//h/a/./b/../c?q#f', 'https://example.com/y'],
+        ];
+    }
+
     public function testResolveDiscardsExcessParentSegments(): void
     {
         $this->assertEquals(
