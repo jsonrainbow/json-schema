@@ -41,6 +41,15 @@ class EcmaPatternConverterTest extends TestCase
         yield '\D inside a character class excludes ASCII digits' => ['pattern' => '^[\D]+$', 'subject' => 'a1', 'expectedToMatch' => false];
         yield '\W inside a character class' => ['pattern' => '^[\W]+$', 'subject' => '-é', 'expectedToMatch' => true];
         yield '\W inside a character class excludes word characters' => ['pattern' => '^[\W]+$', 'subject' => '_', 'expectedToMatch' => false];
+        yield '. matches an ordinary character' => ['pattern' => '^.$', 'subject' => 'a', 'expectedToMatch' => true];
+        yield '. does not match a line feed' => ['pattern' => '^.$', 'subject' => "\n", 'expectedToMatch' => false];
+        yield '. does not match a carriage return' => ['pattern' => '^.$', 'subject' => "\r", 'expectedToMatch' => false];
+        yield '. does not match a line separator' => ['pattern' => '^.$', 'subject' => "\u{2028}", 'expectedToMatch' => false];
+        yield '. does not match a paragraph separator' => ['pattern' => '^.$', 'subject' => "\u{2029}", 'expectedToMatch' => false];
+        yield 'dot inside a character class stays literal' => ['pattern' => '^[.]$', 'subject' => '.', 'expectedToMatch' => true];
+        yield 'dot inside a character class matches nothing else' => ['pattern' => '^[.]$', 'subject' => 'a', 'expectedToMatch' => false];
+        yield 'escaped dot stays literal' => ['pattern' => '^a\.b$', 'subject' => 'a.b', 'expectedToMatch' => true];
+        yield 'escaped dot does not match an arbitrary character' => ['pattern' => '^a\.b$', 'subject' => 'axb', 'expectedToMatch' => false];
         yield 'escaped backslash before d' => ['pattern' => '^\\\\d$', 'subject' => '\d', 'expectedToMatch' => true];
         yield 'escaped closing bracket inside a character class' => ['pattern' => '^[\]\d]+$', 'subject' => ']1', 'expectedToMatch' => true];
         yield 'unescaped slash' => ['pattern' => '^a/b$', 'subject' => 'a/b', 'expectedToMatch' => true];
