@@ -161,11 +161,6 @@ parameters:
 			path: src/JsonSchema/Constraints/FormatConstraint.php
 
 		-
-			message: "#^Method JsonSchema\\\\Constraints\\\\NumberConstraint\\:\\:fmod\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/JsonSchema/Constraints/NumberConstraint.php
-
-		-
 			message: "#^Method JsonSchema\\\\Constraints\\\\NumberConstraint\\:\\:fmod\\(\\) has parameter \\$number1 with no type specified\\.$#"
 			count: 1
 			path: src/JsonSchema/Constraints/NumberConstraint.php
@@ -234,16 +229,6 @@ parameters:
 			message: "#^Parameter \\#2 \\$objectDefinition of method JsonSchema\\\\Constraints\\\\ObjectConstraint\\:\\:validateMinMaxConstraint\\(\\) expects stdClass, stdClass\\|null given\\.$#"
 			count: 1
 			path: src/JsonSchema/Constraints/ObjectConstraint.php
-
-		-
-			message: "#^Method JsonSchema\\\\Constraints\\\\StringConstraint\\:\\:strlen\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/JsonSchema/Constraints/StringConstraint.php
-
-		-
-			message: "#^Method JsonSchema\\\\Constraints\\\\StringConstraint\\:\\:strlen\\(\\) has parameter \\$string with no type specified\\.$#"
-			count: 1
-			path: src/JsonSchema/Constraints/StringConstraint.php
 
 		-
 			message: "#^Method JsonSchema\\\\Constraints\\\\TypeCheck\\\\LooseTypeCheck\\:\\:isArray\\(\\) has no return type specified\\.$#"
@@ -576,11 +561,6 @@ parameters:
 			path: src/JsonSchema/Constraints/UndefinedConstraint.php
 
 		-
-			message: "#^Method JsonSchema\\\\Entity\\\\JsonPointer\\:\\:encodePropertyPaths\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/JsonSchema/Entity/JsonPointer.php
-
-		-
 			message: "#^Method JsonSchema\\\\Entity\\\\JsonPointer\\:\\:withPropertyPaths\\(\\) has parameter \\$propertyPaths with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/JsonSchema/Entity/JsonPointer.php
@@ -607,11 +587,6 @@ parameters:
 
 		-
 			message: "#^Method JsonSchema\\\\Iterator\\\\ObjectIterator\\:\\:getDataFromItem\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: src/JsonSchema/Iterator/ObjectIterator.php
-
-		-
-			message: "#^Method JsonSchema\\\\Iterator\\\\ObjectIterator\\:\\:initialize\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/JsonSchema/Iterator/ObjectIterator.php
 
@@ -674,11 +649,6 @@ parameters:
 			message: "#^Result of && is always false\\.$#"
 			count: 1
 			path: src/JsonSchema/SchemaStorage.php
-
-		-
-			message: "#^Method JsonSchema\\\\Uri\\\\Retrievers\\\\Curl\\:\\:fetchMessageBody\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/JsonSchema/Uri/Retrievers/Curl.php
 
 		-
 			message: "#^Offset 1 does not exist on array\\{0\\?\\: string, 1\\?\\: string\\}\\.$#"

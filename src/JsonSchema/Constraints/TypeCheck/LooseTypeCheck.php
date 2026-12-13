@@ -58,12 +58,8 @@ class LooseTypeCheck implements TypeCheckInterface
 
     /**
      * Check if the provided array is associative or not
-     *
-     * @param array $arr
-     *
-     * @return bool
      */
-    private static function isAssociativeArray($arr)
+    private static function isAssociativeArray(array $arr): bool
     {
         return array_keys($arr) !== range(0, count($arr) - 1);
     }
