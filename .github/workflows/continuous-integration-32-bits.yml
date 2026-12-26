@@ -21,35 +21,39 @@ jobs:
 
     permissions:
       contents: read
-    container: shivammathur/node:latest-i386
 
     steps:
       - name: "Checkout"
         uses: "actions/checkout@v5"
 
-      - name: "Install PHP"
-        uses: "shivammathur/setup-php@v2"
-        with:
-          coverage: "none"
-          extensions: "intl, zip"
-          ini-values: "memory_limit=-1, phar.readonly=0, error_reporting=E_ALL, display_errors=On"
-          php-version: "8.4"
-          tools: composer
-
-      - name: Check PHP_INT_MAX
+      # setup-php and its container images no longer support i386, see https://github.com/shivammathur/setup-php/issues/1042.
+      # Only PHP runs in the 32-bit container, as the Node.js of the actions needs a 64-bit system.
+      - name: "Build the 32-bit PHP image"
         run: |
-          MAX=$(php -r "echo PHP_INT_MAX;")
+          docker build --platform linux/386 --tag php-32-bits - <<'DOCKERFILE'
+          FROM i386/php:8.4-cli
+          RUN apt-get update \
+              && apt-get install --yes --no-install-recommends git libicu-dev unzip \
+              && docker-php-ext-install -j"$(nproc)" intl \
+              && git config --system --add safe.directory /app \
+              && printf 'memory_limit=-1\nerror_reporting=E_ALL\ndisplay_errors=On\n' > "$PHP_INI_DIR/conf.d/ci.ini"
+          COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+          ENV COMPOSER_ALLOW_SUPERUSER=1
+          WORKDIR /app
+          DOCKERFILE
+
+      - name: "Check PHP_INT_MAX"
+        run: |
+          MAX=$(docker run --rm php-32-bits php -r "echo PHP_INT_MAX;")
           if [ "$MAX" -ne 2147483647 ]; then
             echo "Error: PHP is not 32-bits (PHP_INT_MAX is $MAX)"
             exit 1
           fi
+
+      - name: "Install dependencies"
+        run: "docker run --rm --env COMPOSER_AUTH --volume \"$PWD:/app\" php-32-bits composer install ${{ env.COMPOSER_FLAGS }}"
         env:
-          MAX: ""
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
 
-      - name: Install dependencies
-        run: |
-          git config --global --add safe.directory $(pwd)
-          composer install
-
-      - name: Run tests
-        run: "composer test"
+      - name: "Run tests"
+        run: "docker run --rm --volume \"$PWD:/app\" php-32-bits composer test"
