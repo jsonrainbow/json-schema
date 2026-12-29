@@ -51,6 +51,35 @@ class FailFastTest extends TestCase
     }
 
     /**
+     * With exceptions, a branch must not throw its first error before the other branches are evaluated.
+     *
+     * @dataProvider provideDialects
+     */
+    public function testAnyOfWithAMatchDoesNotThrowWithExceptions(string $dialect): void
+    {
+        $errors = $this->validate($dialect, '{"anyOf": [{"type": "string"}, {"type": "integer"}]}', '1', Constraint::CHECK_MODE_STRICT | Constraint::CHECK_MODE_EXCEPTIONS);
+
+        self::assertSame([], $errors);
+    }
+
+    /**
+     * @dataProvider provideDialects
+     */
+    public function testFailFastDoesNotAffectTheNextValidation(string $dialect): void
+    {
+        $schema = json_decode('{"properties": {"a": {"type": "integer"}, "b": {"type": "integer"}}}');
+        $schema->{'$schema'} = $dialect;
+        $data = json_decode('{"a": "x", "b": "y"}');
+
+        $validator = new Validator();
+        $validator->validate($data, $schema, Constraint::CHECK_MODE_STRICT | Constraint::CHECK_MODE_FAIL_FAST);
+        self::assertCount(1, $validator->getErrors());
+
+        $validator->validate($data, $schema, Constraint::CHECK_MODE_STRICT);
+        self::assertCount(2, $validator->getErrors());
+    }
+
+    /**
      * @return \Generator<string, array{string, string, string, list<array{string, string}>}>
      */
     public static function provideCases(): \Generator
@@ -76,6 +105,31 @@ class FailFastTest extends TestCase
                 '{"a": 1, "b": 2}',
                 [['', 'not']],
             ],
+            'several properties' => [
+                '{"properties": {"a": {"type": "integer"}, "b": {"type": "integer"}}}',
+                '{"a": "x", "b": "y"}',
+                [['/a', 'type'], ['/b', 'type']],
+            ],
+            'keywords evaluated after not' => [
+                '{"not": {"type": "string"}, "items": {"type": "integer"}, "minItems": 3}',
+                '["x", "y"]',
+                [['/0', 'type'], ['/1', 'type'], ['', 'minItems']],
+            ],
+            'allOf' => [
+                '{"allOf": [{"type": "string"}, {"required": ["b"]}]}',
+                '{"a": 1}',
+                [['', 'allOf'], ['', 'type'], ['/b', 'required']],
+            ],
+            'several missing properties' => [
+                '{"required": ["a", "b"]}',
+                '{}',
+                [['/a', 'required'], ['/b', 'required']],
+            ],
+            'several additional properties' => [
+                '{"additionalProperties": {"type": "integer"}}',
+                '{"a": "x", "b": "y"}',
+                [['/a', 'type'], ['/b', 'type']],
+            ],
             'nested oneOf' => [
                 '{"properties": {"p": {"oneOf": [{"type": "integer"}, {"items": {"oneOf": [{"type": "string"}, {"type": "boolean"}]}}]}}}',
                 '{"p": [1, "x", 2]}',
@@ -100,6 +154,12 @@ class FailFastTest extends TestCase
                 '{"if": {"properties": {"a": {"type": "integer"}, "b": {"type": "integer"}}}, "then": {"required": ["c"]}, "else": {"required": ["d"]}}',
                 '{"a": "x", "b": "y"}',
                 [['/d', 'required']],
+            ];
+            yield $dialectName . ': then with several errors' => [
+                $dialect,
+                '{"if": {"required": ["a"]}, "then": {"properties": {"a": {"type": "integer"}, "b": {"type": "integer"}}}}',
+                '{"a": "x", "b": "y"}',
+                [['/a', 'type'], ['/b', 'type']],
             ];
         }
     }
