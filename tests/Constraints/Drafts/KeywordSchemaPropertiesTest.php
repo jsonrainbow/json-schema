@@ -28,6 +28,7 @@ class KeywordSchemaPropertiesTest extends TestCase
     ): void {
         $guardedProperties = $this->getGuardedSchemaProperties($keywordConstraintClass);
         if ($guardedProperties === []) {
+            self::assertSame('content', $keyword, sprintf('No schema property found in the first condition of %s::check()', $keywordConstraintClass));
             $this->markTestSkipped(sprintf('%s does not guard on any schema property', $keywordConstraintClass));
         }
 
