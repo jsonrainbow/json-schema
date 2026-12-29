@@ -29,6 +29,40 @@ class RecursiveRefTest extends BaseTestCase
             $this->getExtendedTreeSchema(true, true),
             Constraint::CHECK_MODE_STRICT,
         ];
+
+        yield 'recursion uses the root schema with $recursiveAnchor and without $id' => [
+            '{"name":"root","children":[{"children":[]}]}',
+            '{
+                "$schema":"' . DraftIdentifiers::DRAFT_2019_09 . '",
+                "$recursiveAnchor":true,
+                "allOf":[{"$ref":"http://example.com/recursive-ref/tree.json"}],
+                "required":["name"],
+                "$defs":{"tree":' . $this->getTreeSchema() . '}
+            }',
+            Constraint::CHECK_MODE_STRICT,
+        ];
+
+        yield 'recursion uses the schema with $recursiveAnchor whose part is referenced' => [
+            '{"name":"root","children":[{"children":[]}]}',
+            '{
+                "$schema":"' . DraftIdentifiers::DRAFT_2019_09 . '",
+                "$ref":"http://example.com/recursive-ref/named-tree.json#/$defs/node",
+                "$defs":{
+                    "namedTree":{
+                        "$id":"http://example.com/recursive-ref/named-tree.json",
+                        "$recursiveAnchor":true,
+                        "required":["name"],
+                        "$defs":{"node":{"allOf":[{"$ref":"tree.json"}]}}
+                    },
+                    "tree":{
+                        "$id":"http://example.com/recursive-ref/tree.json",
+                        "$recursiveAnchor":true,
+                        "properties":{"children":{"items":{"$recursiveRef":"#"}}}
+                    }
+                }
+            }',
+            Constraint::CHECK_MODE_STRICT,
+        ];
     }
 
     public function getValidTests(): \Generator
@@ -60,6 +94,36 @@ class RecursiveRefTest extends BaseTestCase
             $this->getExtendedTreeSchema(false, true),
             Constraint::CHECK_MODE_STRICT,
         ];
+
+        yield 'recursion ignores a schema with $recursiveAnchor which is not evaluated anymore' => [
+            '{"name":"root","children":[{"children":[]}]}',
+            '{
+                "$schema":"' . DraftIdentifiers::DRAFT_2019_09 . '",
+                "allOf":[
+                    {"$id":"http://example.com/recursive-ref/named.json","$recursiveAnchor":true,"required":["name"]},
+                    {"$ref":"http://example.com/recursive-ref/tree.json"}
+                ],
+                "$defs":{"tree":' . $this->getTreeSchema() . '}
+            }',
+            Constraint::CHECK_MODE_STRICT,
+        ];
+
+        yield 'unevaluatedProperties of the target of $recursiveRef evaluates the properties' => [
+            '{"name":"root"}',
+            '{
+                "$schema":"' . DraftIdentifiers::DRAFT_2019_09 . '",
+                "$ref":"http://example.com/recursive-ref/strings.json#/$defs/self",
+                "unevaluatedProperties":false,
+                "$defs":{
+                    "strings":{
+                        "$id":"http://example.com/recursive-ref/strings.json",
+                        "unevaluatedProperties":{"type":"string"},
+                        "$defs":{"self":{"$recursiveRef":"#"}}
+                    }
+                }
+            }',
+            Constraint::CHECK_MODE_STRICT,
+        ];
     }
 
     /**
@@ -83,6 +147,18 @@ class RecursiveRefTest extends BaseTestCase
                         "children":{"type":"array","items":{"$recursiveRef":"#"}}
                     }
                 }
+            }
+        }';
+    }
+
+    private function getTreeSchema(): string
+    {
+        return '{
+            "$id":"http://example.com/recursive-ref/tree.json",
+            "$recursiveAnchor":true,
+            "type":"object",
+            "properties":{
+                "children":{"type":"array","items":{"$recursiveRef":"#"}}
             }
         }';
     }
