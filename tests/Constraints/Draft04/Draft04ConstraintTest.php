@@ -66,4 +66,60 @@ class Draft04ConstraintTest extends VeryBaseTestCase
         self::assertSame('exclusiveMinimum', $errors[0]['constraint']['name']);
         self::assertSame('Must have a minimum value greater than 5', $errors[0]['message']);
     }
+
+    /**
+     * @dataProvider provideBounds
+     */
+    public function testTheViolatedBoundIsReported(string $schema, int $data, string $expectedName, string $expectedMessage): void
+    {
+        $decodedSchema = json_decode($schema);
+        $decodedSchema->{'$schema'} = DraftIdentifiers::DRAFT_4;
+
+        $validator = new Validator();
+        $validator->validate($data, $decodedSchema, Constraint::CHECK_MODE_STRICT);
+
+        $errors = $validator->getErrors();
+        self::assertCount(1, $errors);
+        self::assertSame($expectedName, $errors[0]['constraint']['name']);
+        self::assertSame($expectedMessage, $errors[0]['message']);
+    }
+
+    /**
+     * @return array<string, array{string, int, string, string}>
+     */
+    public static function provideBounds(): array
+    {
+        return [
+            'minimum' => ['{"minimum": 5}', 4, 'minimum', 'Must have a minimum value greater than or equal to 5'],
+            'maximum' => ['{"maximum": 5}', 6, 'maximum', 'Must have a maximum value less than or equal to 5'],
+            'exclusiveMaximum' => ['{"maximum": 5, "exclusiveMaximum": true}', 5, 'exclusiveMaximum', 'Must have a maximum value less than 5'],
+        ];
+    }
+
+    /**
+     * @dataProvider provideSchemas
+     */
+    public function testTheSchemaIsValidatedAgainstTheDraft04MetaSchema(string $schema, bool $expectedToBeValid): void
+    {
+        $decodedSchema = json_decode($schema);
+        $decodedSchema->{'$schema'} = DraftIdentifiers::DRAFT_4;
+        $data = 6;
+
+        $validator = new Validator();
+        $validator->validate($data, $decodedSchema, Constraint::CHECK_MODE_STRICT | Constraint::CHECK_MODE_VALIDATE_SCHEMA);
+
+        self::assertSame($expectedToBeValid, $validator->isValid(), (string) json_encode($validator->getErrors()));
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function provideSchemas(): array
+    {
+        return [
+            'boolean exclusiveMinimum' => ['{"minimum": 5, "exclusiveMinimum": true}', true],
+            'numeric exclusiveMinimum' => ['{"minimum": 5, "exclusiveMinimum": 5}', false],
+            'boolean schema' => ['{"properties": {"a": true}}', false],
+        ];
+    }
 }
