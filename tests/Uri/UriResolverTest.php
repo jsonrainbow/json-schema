@@ -147,10 +147,24 @@ class UriResolverTest extends TestCase
             'current segment only' => ['http://example.com/a/b/', '.', 'http://example.com/a/b/c'],
             'parent segment only' => ['http://example.com/a/', '..', 'http://example.com/a/b/c'],
             'parents up to the root' => ['http://example.com/', '../..', 'http://example.com/a'],
+            'current segment with a slash' => ['http://example.com/a/b/', './', 'http://example.com/a/b/c'],
+            'parent segment in an absolute path' => ['http://example.com/d', '/../d', 'http://example.com/a/b/c'],
+            'trailing parent segment in an absolute path' => ['http://example.com/d/', '/d/e/..', 'http://example.com/a/b/c'],
+            'trailing current segment in an absolute path' => ['http://example.com/d/', '/d/.', 'http://example.com/a/b/c'],
+            'segment ending in a dot' => ['http://example.com/v1./b.json', 'v1./b.json', 'http://example.com/a.json'],
+            'segment "0"' => ['http://example.com/a/0', '0', 'http://example.com/a/b'],
             // RFC 3986 section 5.2.2: a network-path reference keeps only the scheme of the base
             'network-path reference' => ['http://other.example.com/b.json', '//other.example.com/b.json', 'http://example.com/a.json'],
             'network-path reference with dot segments' => ['https://h/a/c?q#f', '//h/a/./b/../c?q#f', 'https://example.com/y'],
+            'network-path reference without a path' => ['http://other.example.com?q', '//other.example.com?q', 'http://example.com/a.json'],
+            'network-path reference against a file' => ['file://server/share/b.json', '//server/share/b.json', 'file:///schemas/a.json'],
+            'double slash inside a relative path' => ['http://example.com/a/b/c.json', 'b//c.json', 'http://example.com/a/a.json'],
         ];
+    }
+
+    public function testResolveKeepsNetworkPathReferenceWithoutBase(): void
+    {
+        $this->assertSame('//example.com/a.json', $this->resolver->resolve('//example.com/a.json'));
     }
 
     public function testResolveDiscardsExcessParentSegments(): void

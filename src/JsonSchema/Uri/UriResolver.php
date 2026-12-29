@@ -171,11 +171,11 @@ class UriResolver implements UriResolverInterface
     public static function combineRelativePathWithBasePath($relativePath, $basePath)
     {
         $relativePath = self::normalizePath($relativePath);
-        if (!$relativePath) {
+        if ($relativePath === '') {
             return $basePath;
         }
         if ($relativePath[0] === '/') {
-            return $relativePath;
+            return self::removeDotSegments($relativePath);
         }
         if (!$basePath) {
             throw new UriResolverException(sprintf("Unable to resolve URI '%s' from base '%s'", $relativePath, $basePath));
@@ -219,7 +219,7 @@ class UriResolver implements UriResolverInterface
     }
 
     /**
-     * Normalizes a URI path component by removing dot-slash and double slashes
+     * Normalizes a URI path component by removing double slashes, the dot segments are left to removeDotSegments()
      *
      * @param string $path
      *
@@ -227,10 +227,7 @@ class UriResolver implements UriResolverInterface
      */
     private static function normalizePath($path)
     {
-        $path = preg_replace('|((?<!\.)\./)*|', '', $path);
-        $path = preg_replace('|//|', '/', $path);
-
-        return $path;
+        return preg_replace('|//|', '/', $path);
     }
 
     /**
