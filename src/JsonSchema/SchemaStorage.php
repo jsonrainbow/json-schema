@@ -84,11 +84,19 @@ class SchemaStorage implements SchemaStorageInterface
         // see https://github.com/json-schema-org/JSON-Schema-Test-Suite/issues/177#issuecomment-293051367
         // The meta-schema id has no fragment when it was retrieved by a uri without one
         if (is_object($schema) && property_exists($schema, 'id') && is_string($schema->id)) {
+            // A user schema may use the id of a meta-schema without having its properties
             if ($this->withoutEmptyFragment($schema->id) === DraftIdentifiers::DRAFT_4()->withoutFragment()) {
-                $schema->properties->id->format = 'uri-reference';
+                $keywords = ['id'];
             } elseif ($this->withoutEmptyFragment($schema->id) === DraftIdentifiers::DRAFT_3()->withoutFragment()) {
-                $schema->properties->id->format = 'uri-reference';
-                $schema->properties->{'$ref'}->format = 'uri-reference';
+                $keywords = ['id', '$ref'];
+            } else {
+                $keywords = [];
+            }
+            foreach ($keywords as $keyword) {
+                $property = $schema->properties->{$keyword} ?? null;
+                if ($property instanceof \stdClass) {
+                    $property->format = 'uri-reference';
+                }
             }
         }
 

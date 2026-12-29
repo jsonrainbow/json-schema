@@ -295,6 +295,29 @@ class SchemaStorageTest extends TestCase
         $this->assertEquals('uri-reference', $draft_04->properties->id->format);
     }
 
+    /**
+     * @dataProvider metaSchemaIdProvider
+     */
+    public function testUserSchemaWithTheIdOfAMetaSchemaIsNotRequiredToHaveItsProperties(string $id): void
+    {
+        $schema = json_decode(sprintf('{"id": "%s", "type": "object", "properties": {"name": {"type": "string"}}}', $id));
+        $value = json_decode('{"name": 5}');
+
+        $validator = new Validator();
+        $validator->validate($value, $schema);
+
+        $this->assertCount(1, $validator->getErrors());
+        $this->assertSame('/name', $validator->getErrors()[0]['pointer']);
+    }
+
+    public function metaSchemaIdProvider(): \Generator
+    {
+        yield 'Draft 3' => [DraftIdentifiers::DRAFT_3];
+        yield 'Draft 3 without the empty fragment' => [DraftIdentifiers::DRAFT_3()->withoutFragment()];
+        yield 'Draft 4' => [DraftIdentifiers::DRAFT_4];
+        yield 'Draft 4 without the empty fragment' => [DraftIdentifiers::DRAFT_4()->withoutFragment()];
+    }
+
     public function testUriWithAndWithoutEmptyFragmentIdentifyTheSameSchema(): void
     {
         $schema = json_decode('{"$id": "http://example.com/schema.json#", "type": "object"}');
@@ -307,6 +330,29 @@ class SchemaStorageTest extends TestCase
         $this->assertSame($schema, $s->getSchema('http://example.com/schema.json'));
         $this->assertSame($schema, $s->getSchema('http://example.com/schema.json#'));
         $this->assertSame($schema, $s->resolveRef('http://example.com/schema.json#'));
+    }
+
+    public function testSchemaWithoutIdIsFoundByItsUriWithAndWithoutEmptyFragment(): void
+    {
+        $schema = json_decode('{"definitions": {"name": {"type": "string"}}}');
+        $uriRetriever = $this->prophesize(\JsonSchema\UriRetrieverInterface::class);
+        $uriRetriever->retrieve(\Prophecy\Argument::any())->shouldNotBeCalled();
+
+        $s = new SchemaStorage($uriRetriever->reveal());
+        $s->addSchema('http://example.com/person.json#', $schema);
+
+        $this->assertSame($schema, $s->getSchema('http://example.com/person.json'));
+        $this->assertSame($schema->definitions->name, $s->resolveRef('http://example.com/person.json#/definitions/name'));
+    }
+
+    public function testSchemaWithANonStringIdIsAdded(): void
+    {
+        $schema = json_decode('{"id": {"type": "string"}, "name": {"type": "string"}}');
+
+        $s = new SchemaStorage();
+        $s->addSchema('http://example.com/definitions.json', $schema);
+
+        $this->assertSame($schema->id, $s->resolveRef('http://example.com/definitions.json#/id'));
     }
 
     /**
