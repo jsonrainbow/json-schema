@@ -641,11 +641,6 @@ parameters:
 			path: src/JsonSchema/SchemaStorage.php
 
 		-
-			message: "#^Call to function is_array\\(\\) with bool\\|object will always evaluate to false\\.$#"
-			count: 1
-			path: src/JsonSchema/SchemaStorage.php
-
-		-
 			message: "#^Method JsonSchema\\\\SchemaStorage\\:\\:resolveRef\\(\\) has parameter \\$resolveStack with no type specified\\.$#"
 			count: 1
 			path: src/JsonSchema/SchemaStorage.php
@@ -667,11 +662,6 @@ parameters:
 
 		-
 			message: "#^Property JsonSchema\\\\SchemaStorage\\:\\:\\$uriRetriever has no type specified\\.$#"
-			count: 1
-			path: src/JsonSchema/SchemaStorage.php
-
-		-
-			message: "#^Result of && is always false\\.$#"
 			count: 1
 			path: src/JsonSchema/SchemaStorage.php
 

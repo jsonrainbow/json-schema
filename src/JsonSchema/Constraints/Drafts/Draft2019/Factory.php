@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace JsonSchema\Constraints\Drafts\Draft2019;
 
+use JsonSchema\SchemaStorage;
+
 class Factory extends \JsonSchema\Constraints\Factory
 {
     /**
@@ -49,4 +51,20 @@ class Factory extends \JsonSchema\Constraints\Factory
         'ref' => RefConstraint::class,
         'content' => ContentConstraint::class,
     ];
+
+    /**
+     * Returns the schema the $ref of the given schema points to, which can have a $ref as well
+     *
+     * @return mixed
+     */
+    public function resolveRefTarget(object $schema)
+    {
+        $schemaStorage = $this->getSchemaStorage();
+        if (!$schemaStorage instanceof SchemaStorage) {
+            // not a part of the interface, so other implementations can only resolve the whole chain
+            return $schemaStorage->resolveRefSchema($schema);
+        }
+
+        return $schemaStorage->resolveRefTarget($schema);
+    }
 }
