@@ -5,38 +5,45 @@ declare(strict_types=1);
 namespace JsonSchema\Tests\Drafts;
 
 use JsonSchema\Tests\Constraints\BaseTestCase;
+use JsonSchema\Tests\JsonSchemaTestSuiteTest;
+use stdClass;
 
 abstract class BaseDraftTestCase extends BaseTestCase
 {
     /** @var string */
-    protected const RELATIVE_TESTS_ROOT = '/../../vendor/json-schema/json-schema-test-suite/tests';
+    protected const RELATIVE_TESTS_ROOT = '/../../vendor/json-schema/json-schema-test-suite/validation/tests';
+
+    /** @var string */
+    private $schemaUnderTest = '';
+
+    /**
+     * Guards against a silently empty suite, the cases are skipped when a data provider yields none
+     */
+    public function testTestSuiteYieldsCases(): void
+    {
+        self::assertNotEmpty(iterator_to_array($this->getValidTests()));
+        self::assertNotEmpty(iterator_to_array($this->getInvalidTests()));
+    }
 
     /**
      * @return array<string, array{string, string}>
      */
     private function setUpTests(bool $isValid): array
     {
-        $filePaths = $this->getFilePaths();
         $skippedTests = $this->getSkippedTests();
         $tests = [];
 
-        foreach ($filePaths as $path) {
-            foreach (glob($path . '/*.json') as $file) {
-                $filename = basename($file);
-                if (in_array($filename, $skippedTests)) {
-                    continue;
-                }
+        foreach ($this->getSuites() as $filename => $suites) {
+            if (in_array(basename($filename), $skippedTests, true)) {
+                continue;
+            }
 
-                $suites = json_decode(file_get_contents($file), false);
-                foreach ($suites as $suite) {
-                    $suiteDescription = $suite->description;
-                    foreach ($suite->tests as $test) {
-                        $testCaseDescription = $test->description;
-                        if ($isValid === $test->valid) {
-                            $tests[
-                                $this->createDataSetPath($filename, $suiteDescription, $testCaseDescription)
-                            ] = [json_encode($test->data), json_encode($suite->schema)];
-                        }
+            foreach ($suites as $suite) {
+                foreach ($suite->tests as $test) {
+                    if ($isValid === $test->valid) {
+                        $tests[
+                            $this->createDataSetPath($filename, $suite->description, $test->description)
+                        ] = [json_encode($test->data), json_encode($suite->schema)];
                     }
                 }
             }
@@ -56,9 +63,65 @@ abstract class BaseDraftTestCase extends BaseTestCase
     }
 
     /**
-     * @return list<string>
+     * Returns the test cases compatible with the draft under test, keyed by the path of their file.
+     * The format tests depend on the check mode and are left to JsonSchemaTestSuiteTest.
+     *
+     * @return array<string, list<stdClass>>
      */
-    abstract protected function getFilePaths(): array;
+    private function getSuites(): array
+    {
+        $testsRoot = __DIR__ . self::RELATIVE_TESTS_ROOT;
+        $release = $this->getRelease();
+        $suites = [];
+
+        foreach (['', 'optional/'] as $directory) {
+            foreach (glob($testsRoot . '/' . $directory . '*.json') as $file) {
+                if (strpos(basename($file), 'format-') === 0) {
+                    continue;
+                }
+
+                $suites[$directory . basename($file)] = array_values(array_filter(
+                    json_decode(file_get_contents($file), false)->tests,
+                    static function (stdClass $suite) use ($release): bool {
+                        return JsonSchemaTestSuiteTest::isCompatible($suite->compatibility ?? null, $release);
+                    }
+                ));
+            }
+        }
+
+        return $suites;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function getUriRetrieverMock($schema): object
+    {
+        $this->schemaUnderTest = json_encode($schema);
+
+        return parent::getUriRetrieverMock($schema);
+    }
+
+    /**
+     * The same uri may refer to different schemas in different test cases, so only those of the case under test are used
+     */
+    protected function getExternalSchema(string $uri): stdClass
+    {
+        foreach ($this->getSuites() as $suites) {
+            foreach ($suites as $suite) {
+                if (isset($suite->externalSchemas->{$uri}) && json_encode($suite->schema) === $this->schemaUnderTest) {
+                    return $suite->externalSchemas->{$uri};
+                }
+            }
+        }
+
+        return parent::getExternalSchema($uri);
+    }
+
+    /**
+     * Returns the release number the suite uses for the draft in its `compatibility` field
+     */
+    abstract protected function getRelease(): int;
 
     /**
      * @return list<string>

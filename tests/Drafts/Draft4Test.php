@@ -12,22 +12,20 @@ class Draft4Test extends BaseDraftTestCase
     /**
      * {@inheritdoc}
      */
-    protected function getFilePaths(): array
+    protected function getRelease(): int
     {
-        return [
-            realpath(__DIR__ . self::RELATIVE_TESTS_ROOT . '/draft4'),
-            realpath(__DIR__ . self::RELATIVE_TESTS_ROOT . '/draft4/optional')
-        ];
+        return 4;
     }
 
     public function getInvalidTests(): \Generator
     {
         $skip = [
-            'ref.json / Location-independent identifier / mismatch',
-            'ref.json / Location-independent identifier with base URI change in subschema / mismatch',
-            'ref.json / id must be resolved against nearest parent, not just immediate parent / non-number is invalid',
-            'refRemote.json / Location-independent identifier in remote ref / string is invalid',
-            'refRemote.json / base URI change - change folder / string is invalid'
+            // RFC 3986 reference resolution: dot segments and network-path references in $ref aren't resolved
+            'id-legacy.json / $ref ending in a parent directory segment (id) / a non-string is invalid',
+            'id-legacy.json / $ref ending in a current directory segment (id) / a non-string is invalid',
+            'id-legacy.json / $ref with a network-path reference (id) / a non-string is invalid',
+            // Legacy additionalItems still applies when items is a single schema, changing it is a BC break
+            'items.json / when items is schema, additionalItems does nothing / invalid with a array of mixed types',
         ];
 
         foreach (parent::getInvalidTests() as $name => $testcase) {
@@ -56,11 +54,10 @@ class Draft4Test extends BaseDraftTestCase
     public function getValidTests(): \Generator
     {
         $skip = [
-            'ref.json / Location-independent identifier / match',
-            'ref.json / Location-independent identifier with base URI change in subschema / match',
-            'ref.json / id must be resolved against nearest parent, not just immediate parent / number is valid',
-            'refRemote.json / Location-independent identifier in remote ref / integer is valid',
-            'refRemote.json / base URI change - change folder / number is valid',
+            // RFC 3986 reference resolution: dot segments and network-path references in $ref aren't resolved
+            'id-legacy.json / $ref ending in a parent directory segment (id) / a string is valid',
+            'id-legacy.json / $ref ending in a current directory segment (id) / a string is valid',
+            'id-legacy.json / $ref with a network-path reference (id) / a string is valid',
         ];
 
         if ($this->is32Bit()) {
@@ -101,12 +98,8 @@ class Draft4Test extends BaseDraftTestCase
         return [
             // Optional
             'bignum.json',
-            'ecmascript-regex.json',
-            'format.json',
             'float-overflow.json',
-            'zeroTerminatedFloats.json',
-            // Required
-            'not.json' // only one test case failing
+            'zero-terminated-floats.json',
         ];
     }
 }

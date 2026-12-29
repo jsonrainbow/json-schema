@@ -181,7 +181,7 @@ class JsonSchemaTestSuiteTest extends TestCase
     /**
      * Matches the suite's `compatibility` field against a release, as described in validation/README.md
      */
-    private static function isCompatible(?string $compatibility, int $release): bool
+    public static function isCompatible(?string $compatibility, int $release): bool
     {
         if ($compatibility === null) {
             return true;

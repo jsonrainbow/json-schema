@@ -13,7 +13,6 @@ use stdClass;
 abstract class VeryBaseTestCase extends TestCase
 {
     private const DRAFT_SCHEMA_DIR = __DIR__ . '/../../dist/schema/';
-    private const TEST_SUITE_REMOTES =  __DIR__ . '/../../vendor/json-schema/json-schema-test-suite/remotes';
 
     /** @var array<string, stdClass> */
     private $draftSchemas = [];
@@ -47,20 +46,22 @@ abstract class VeryBaseTestCase extends TestCase
                     return $that->getDraftSchema('json-schema-draft-07.json');
                 }
 
-                $urlParts = parse_url($args[0]);
-
                 if (0 === strpos($args[0], 'http://localhost:1234')) {
-                    return $that->readAndJsonDecodeFile(self::TEST_SUITE_REMOTES . $urlParts['path']);
-                }
-
-                if (0 === strpos($args[0], 'http://www.my-domain.com')) {
-                    return $that->readAndJsonDecodeFile(self::TEST_SUITE_REMOTES . '/folder' . $urlParts['path']);
+                    return $that->getExternalSchema($args[0]);
                 }
 
                 throw new \InvalidArgumentException(sprintf('No handling for %s has been setup', $args[0]));
             });
 
         return $uriRetriever->reveal();
+    }
+
+    /**
+     * Returns a schema the JSON Schema Test Suite expects to be retrievable
+     */
+    protected function getExternalSchema(string $uri): stdClass
+    {
+        throw new \InvalidArgumentException(sprintf('External schema "%s" does not exist', $uri));
     }
 
     private function getDraftSchema(string $draft): stdClass

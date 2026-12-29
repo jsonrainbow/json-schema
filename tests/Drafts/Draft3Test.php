@@ -86,17 +86,38 @@ JSON
     /**
      * {@inheritdoc}
      */
-    protected function getFilePaths(): array
+    protected function getRelease(): int
     {
-        return [
-            realpath(__DIR__ . self::RELATIVE_TESTS_ROOT . '/draft3'),
-            realpath(__DIR__ . self::RELATIVE_TESTS_ROOT . '/draft3/optional')
-        ];
+        return 3;
     }
 
     public function getInvalidTests(): \Generator
     {
+        $skip = [
+            // Legacy additionalItems still applies when items is a single schema, changing it is a BC break
+            'items.json / when items is schema, additionalItems does nothing / invalid with a array of mixed types',
+        ];
+
         foreach (parent::getInvalidTests() as $name => $testcase) {
+            if (in_array($name, $skip, true)) {
+                continue;
+            }
+            yield $name => $testcase;
+        }
+    }
+
+    public function getValidTests(): \Generator
+    {
+        $skip = [];
+
+        if ($this->is32Bit()) {
+            $skip[] = 'multipleOf.json / large integer divisibleBy a small number / any integer is a multiple of 1e-8'; // Test case contains a number which doesn't fit in 32 bits
+        }
+
+        foreach (parent::getValidTests() as $name => $testcase) {
+            if (in_array($name, $skip, true)) {
+                continue;
+            }
             yield $name => $testcase;
         }
     }
@@ -131,8 +152,7 @@ JSON
         return [
             // Optional
             'bignum.json',
-            'ecmascript-regex.json',
-            'zeroTerminatedFloats.json'
+            'zero-terminated-floats.json',
         ];
     }
 }
