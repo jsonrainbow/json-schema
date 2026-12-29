@@ -40,6 +40,8 @@ class Rfc3986Test extends TestCase
         yield 'Non-numeric port' => ['http://example.com:8a/', false, false];
         yield 'IPv4 address' => ['http://192.168.0.1/', true, false];
         yield 'IPv6 literal' => ['http://[2001:db8::1]/', true, false];
+        yield 'IPv6 literal after a userinfo' => ['http://user@[2001:db8::1]/', true, false];
+        yield 'Invalid IPv6 literal after a userinfo' => ['http://user@[1::2::3]/', false, false];
         yield 'IPv6 literal with seven groups and "::"' => ['http://[1:2:3:4:5:6:7::]/', true, false];
         yield 'IPv6 literal ending with an IPv4 address' => ['http://[::ffff:192.168.0.1]/', true, false];
         yield 'IPv6 literal with nine groups' => ['http://[1:2:3:4:5:6:7:8:9]/', false, false];
