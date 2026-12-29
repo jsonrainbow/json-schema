@@ -77,6 +77,39 @@ class PropertyNamesTest extends TestCase
         (new Validator())->validate($value, $schema, Constraint::CHECK_MODE_STRICT | Constraint::CHECK_MODE_EXCEPTIONS);
     }
 
+    /**
+     * @dataProvider draftProvider
+     */
+    public function testErrorPointsToTheObjectWithThePropertyName(string $draft): void
+    {
+        $schema = json_decode(sprintf('{"$schema": "%s", "properties": {"headers": {"propertyNames": {"pattern": "^[a-z-]+$"}}}}', $draft), false);
+        $value = json_decode('{"headers": {"content-type": "text/html", "X_Token": "abc"}}', false);
+
+        $validator = new Validator();
+        $validator->validate($value, $schema, Constraint::CHECK_MODE_STRICT);
+
+        self::assertCount(1, $validator->getErrors());
+        self::assertSame('/headers', $validator->getErrors()[0]['pointer']);
+        self::assertSame('headers', $validator->getErrors()[0]['property']);
+        self::assertSame('X_Token', $validator->getErrors()[0]['constraint']['params']['name']);
+    }
+
+    /**
+     * The meta-schema applies the regex format to the names of patternProperties by propertyNames
+     *
+     * @dataProvider draftProvider
+     */
+    public function testPatternPropertiesWithAnEcmaPropertyEscapePassTheSchemaValidation(string $draft): void
+    {
+        $schema = json_decode(sprintf('{"$schema": "%s", "patternProperties": {"^\\\\p{Letter}+$": {"type": "integer"}}}', $draft), false);
+        $value = json_decode('{"čaj": 1}', false);
+
+        $validator = new Validator();
+        $validator->validate($value, $schema, Constraint::CHECK_MODE_STRICT | Constraint::CHECK_MODE_VALIDATE_SCHEMA);
+
+        self::assertSame([], $validator->getErrors());
+    }
+
     public function draftProvider(): \Generator
     {
         yield 'Draft 6' => [DraftIdentifiers::DRAFT_6];

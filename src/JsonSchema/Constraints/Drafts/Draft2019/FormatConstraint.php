@@ -13,6 +13,7 @@ use JsonSchema\Entity\ErrorBagProxy;
 use JsonSchema\Entity\JsonPointer;
 use JsonSchema\Exception\RuntimeException;
 use JsonSchema\Rfc3339;
+use JsonSchema\Tool\EcmaPatternConverter;
 use JsonSchema\Tool\Validator\EmailValidator;
 use JsonSchema\Tool\Validator\RelativeReferenceValidator;
 use JsonSchema\Tool\Validator\UriValidator;
@@ -230,15 +231,7 @@ class FormatConstraint implements ConstraintInterface
 
     private function validateRegex(string $regex): bool
     {
-        return @preg_match(self::jsonPatternToPhpRegex($regex), '') !== false;
-    }
-
-    /**
-     * Transform a JSON pattern into a PCRE regex
-     */
-    private static function jsonPatternToPhpRegex(string $pattern): string
-    {
-        return '~' . str_replace('~', '\\~', $pattern) . '~u';
+        return @preg_match(EcmaPatternConverter::toPcre($regex), '') !== false;
     }
 
     private function validateColor(string $color): bool
