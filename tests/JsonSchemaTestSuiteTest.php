@@ -169,8 +169,6 @@ class JsonSchemaTestSuiteTest extends TestCase
             '[draft2020-12/dynamicRef.json]: A $dynamicRef to an $anchor in the same schema resource behaves like a normal $ref to an $anchor: An array containing non-strings is invalid is expected to be invalid',
             '[draft2020-12/dynamicRef.json]: A $dynamicRef with intermediate scopes that don\'t include a matching $dynamicAnchor does not affect dynamic scope resolution: An array containing non-strings is invalid is expected to be invalid',
             '[draft2020-12/dynamicRef.json]: A $dynamicRef without anchor in fragment behaves identical to $ref: An array of strings is invalid is expected to be invalid',
-            '[draft2020-12/dynamicRef.json]: A $ref to a $dynamicAnchor in the same schema resource behaves like a normal $ref to an $anchor: An array containing non-strings is invalid is expected to be invalid',
-            '[draft2020-12/dynamicRef.json]: A $ref to a $dynamicAnchor in the same schema resource behaves like a normal $ref to an $anchor: An array of strings is valid is expected to be valid',
             '[draft2020-12/dynamicRef.json]: after leaving a dynamic scope, it is not used by a $dynamicRef: first_scope is not in dynamic scope for the $dynamicRef is expected to be invalid',
             '[draft2020-12/dynamicRef.json]: after leaving a dynamic scope, it is not used by a $dynamicRef: string matches /$defs/thingy, but the $dynamicRef does not stop here is expected to be invalid',
             '[draft2020-12/dynamicRef.json]: multiple dynamic paths to the $dynamicRef keyword: number list with string values is expected to be invalid',
