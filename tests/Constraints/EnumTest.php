@@ -89,6 +89,10 @@ class EnumTest extends BaseTestCase
                 }
             }'
         ];
+        yield 'Numeric strings must match exactly' => [
+            'input' => '"01"',
+            'schema' => '{"enum": [1, "1", true, null]}',
+        ];
         yield 'Numeric string does not match a number' => [
             'input' => '"1"',
             'schema' => '{
@@ -187,6 +191,10 @@ class EnumTest extends BaseTestCase
                     }
                 }
             }'
+        ];
+        yield 'Exact string match in a mixed enum' => [
+            'input' => '"01"',
+            'schema' => '{"enum": [1, "1", true, null, "01"]}',
         ];
         yield 'Number values with mathematical equality are considered valid' => [
             'data' => '12',

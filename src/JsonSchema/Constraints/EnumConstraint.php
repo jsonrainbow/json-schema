@@ -32,6 +32,15 @@ class EnumConstraint extends Constraint
         if ($element instanceof UndefinedConstraint && (!isset($schema->required) || !$schema->required)) {
             return;
         }
+
+        if (is_string($element) && is_array($schema->enum)) {
+            if (!in_array($element, $schema->enum, true)) {
+                $this->addError(ConstraintError::ENUM(), $path, ['enum' => $schema->enum]);
+            }
+
+            return;
+        }
+
         $type = gettype($element);
 
         foreach ($schema->enum as $enum) {
