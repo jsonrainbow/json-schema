@@ -53,6 +53,26 @@ class TypeTest extends TestCase
     }
 
     /**
+     * @dataProvider provideLooseArrayTypes
+     */
+    public function testLooseArrayTypes(array $value, bool $isArray, bool $isObject): void
+    {
+        $this->assertSame($isArray, LooseTypeCheck::isArray($value));
+        $this->assertSame($isObject, LooseTypeCheck::isObject($value));
+    }
+
+    public function provideLooseArrayTypes(): array
+    {
+        return [
+            'empty' => [[], true, true],
+            'list' => [[null, 1], true, false],
+            'gap' => [[0 => 'a', 2 => 'b'], false, true],
+            'reordered keys' => [[1 => 'a', 0 => 'b'], false, true],
+            'string key' => [['01' => 'a'], false, true],
+        ];
+    }
+
+    /**
      * Helper to assert an error message
      */
     private function assertTypeConstraintError(string $expected, TypeConstraint $actual): void
