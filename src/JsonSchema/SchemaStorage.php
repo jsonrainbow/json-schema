@@ -146,6 +146,10 @@ class SchemaStorage implements SchemaStorageInterface
 
         $parentProperty = array_slice($propertyStack, -1)[0] ?? '';
         foreach ($schema as $propertyName => &$member) {
+            if (!is_object($member) && !is_array($member)) {
+                continue;
+            }
+
             if (
                 in_array($propertyName, ['enum', 'const'], true)
                 && !in_array($parentProperty, self::SCHEMA_MAP_KEYWORDS, true)
@@ -252,6 +256,10 @@ class SchemaStorage implements SchemaStorageInterface
         }
 
         foreach ($schema as $propertyName => $member) {
+            if (!is_object($member) && !is_array($member)) {
+                continue;
+            }
+
             // Enum and const don't allow id as a keyword, see https://github.com/json-schema-org/JSON-Schema-Test-Suite/pull/471
             // Their values are skipped entirely, but a subschema may legitimately be named
             // 'enum' or 'const', so the enclosing keyword decides which of the two this is.
