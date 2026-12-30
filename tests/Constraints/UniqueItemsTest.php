@@ -11,6 +11,10 @@ class UniqueItemsTest extends BaseTestCase
 
     public function getInvalidTests(): \Generator
     {
+        yield 'Repeated string separated by a number' => [
+            'input' => '["1",1,"1"]',
+            'schema' => '{"type":"array","uniqueItems":true}'
+        ];
         yield 'Non unique integers' => [
             'input' => '[1,2,2]',
             'schema' => '{
@@ -61,6 +65,10 @@ class UniqueItemsTest extends BaseTestCase
 
     public function getValidTests(): \Generator
     {
+        yield 'Numeric strings keep their type and spelling' => [
+            'input' => '["01","1",1,"0",false]',
+            'schema' => '{"type":"array","uniqueItems":true}'
+        ];
         yield 'unique integers' => [
             'input' => '[1,2,3]',
             'schema' => '{
