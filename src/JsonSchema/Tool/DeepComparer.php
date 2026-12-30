@@ -12,28 +12,13 @@ class DeepComparer
      */
     public static function isEqual($left, $right): bool
     {
-        if ($left === null && $right === null) {
-            return true;
-        }
-
-        $isLeftScalar = is_scalar($left);
-        $isLeftNumber = is_int($left) || is_float($left);
-        $isRightScalar = is_scalar($right);
-        $isRightNumber = is_int($right) || is_float($right);
-
-        if ($isLeftScalar && $isRightScalar) {
-            /*
-             * In Json-Schema mathematically equal numbers are compared equal
-             */
-            if ($isLeftNumber && $isRightNumber && (float) $left === (float) $right) {
-                return true;
-            }
-
+        if (is_string($left) || is_bool($left) || $left === null) {
             return $left === $right;
         }
 
-        if ($isLeftScalar !== $isRightScalar) {
-            return false;
+        // JSON Schema compares numbers by their mathematical value.
+        if (is_int($left) || is_float($left)) {
+            return (is_int($right) || is_float($right)) && (float) $left === (float) $right;
         }
 
         if (is_array($left) && is_array($right)) {
