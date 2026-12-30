@@ -87,16 +87,17 @@ class ObjectConstraint extends Constraint
     {
         $this->validateMinMaxConstraint($element, $schema, $path);
 
+        $undefinedConstraint = null;
         foreach ($element as $i => $value) {
             $definition = $this->getProperty($properties, $i);
 
             // no additional properties allowed
-            if (!in_array($i, $matches) && $additionalProp === false && $this->inlineSchemaProperty !== $i && !$definition) {
+            if ($additionalProp === false && $this->inlineSchemaProperty !== $i && !$definition && !in_array($i, $matches)) {
                 $this->addError(ConstraintError::ADDITIONAL_PROPERTIES(), $path, ['property' => $i]);
             }
 
             // additional properties defined
-            if (!in_array($i, $matches) && $additionalProp && !$definition) {
+            if ($additionalProp && !$definition && !in_array($i, $matches)) {
                 if ($additionalProp === true) {
                     $this->checkUndefined($value, null, $path, $i, in_array($i, $this->appliedDefaults));
                 } else {
@@ -113,7 +114,8 @@ class ObjectConstraint extends Constraint
                 ]);
             }
 
-            $property = $this->getProperty($element, $i, $this->factory->createInstanceFor('undefined'));
+            $undefinedConstraint = $undefinedConstraint ?? $this->factory->createInstanceFor('undefined');
+            $property = $this->getProperty($element, $i, $undefinedConstraint);
             if (is_object($property)) {
                 $this->validateMinMaxConstraint(!($property instanceof UndefinedConstraint) ? $property : $element, $definition, $path);
             }
