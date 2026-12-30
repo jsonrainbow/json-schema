@@ -29,14 +29,14 @@ class StringConstraint extends Constraint
     public function check(&$element, $schema = null, ?JsonPointer $path = null, $i = null): void
     {
         // Verify maxLength
-        if (isset($schema->maxLength) && $this->strlen($element) > $schema->maxLength) {
+        if (isset($schema->maxLength) && ($length = $this->strlen($element)) > $schema->maxLength) {
             $this->addError(ConstraintError::LENGTH_MAX(), $path, [
                 'maxLength' => $schema->maxLength,
             ]);
         }
 
         //verify minLength
-        if (isset($schema->minLength) && $this->strlen($element) < $schema->minLength) {
+        if (isset($schema->minLength) && ($length ?? $this->strlen($element)) < $schema->minLength) {
             $this->addError(ConstraintError::LENGTH_MIN(), $path, [
                 'minLength' => $schema->minLength,
             ]);

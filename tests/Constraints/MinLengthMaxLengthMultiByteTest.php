@@ -18,6 +18,7 @@ class MinLengthMaxLengthMultiByteTest extends BaseTestCase
 
     public function getInvalidTests(): \Generator
     {
+        yield 'minimum only' => ['"🙂"', '{"type":"string","minLength":2}'];
         yield [
             '{
               "value":"☀"
@@ -44,6 +45,7 @@ class MinLengthMaxLengthMultiByteTest extends BaseTestCase
 
     public function getValidTests(): \Generator
     {
+        yield 'equal bounds' => ['"🙂☀"', '{"type":"string","minLength":2,"maxLength":2}'];
         yield [
             '{
               "value":"☀☁"
