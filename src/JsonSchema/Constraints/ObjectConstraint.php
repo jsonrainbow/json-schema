@@ -85,6 +85,7 @@ class ObjectConstraint extends Constraint
     public function validateElement($element, $matches, $schema = null, ?JsonPointer $path = null,
         $properties = null, $additionalProp = null)
     {
+        $undefinedConstraint = null;
         $this->validateMinMaxConstraint($element, $schema, $path);
 
         foreach ($element as $i => $value) {
@@ -113,7 +114,8 @@ class ObjectConstraint extends Constraint
                 ]);
             }
 
-            $property = $this->getProperty($element, $i, $this->factory->createInstanceFor('undefined'));
+            $undefinedConstraint = $undefinedConstraint ?? $this->factory->createInstanceFor('undefined');
+            $property = $this->getProperty($element, $i, $undefinedConstraint);
             if (is_object($property)) {
                 $this->validateMinMaxConstraint(!($property instanceof UndefinedConstraint) ? $property : $element, $definition, $path);
             }

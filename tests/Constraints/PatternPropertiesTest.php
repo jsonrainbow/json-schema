@@ -89,10 +89,28 @@ class PatternPropertiesTest extends BaseTestCase
                 'additionalProperties' => false
             ])
         ];
+        yield 'Additional property fails its own schema' => [
+            '{"name":"example","sku-1":1,"sku-2":2,"enabled":42}',
+            '{
+                "type":"object",
+                "properties":{"name":{"type":"string"}},
+                "patternProperties":{"^sku-":{"type":"integer"}},
+                "additionalProperties":{"type":"boolean"}
+            }',
+        ];
     }
 
     public function getValidTests(): \Generator
     {
+        yield 'Declared, matching and additional properties' => [
+            '{"name":"example","sku-1":1,"sku-2":2,"enabled":true}',
+            '{
+                "type":"object",
+                "properties":{"name":{"type":"string"}},
+                "patternProperties":{"^sku-":{"type":"integer"}},
+                "additionalProperties":{"type":"boolean"}
+            }',
+        ];
         yield 'validates pattern schema' => [
             json_encode([
                 'someobject' => [
