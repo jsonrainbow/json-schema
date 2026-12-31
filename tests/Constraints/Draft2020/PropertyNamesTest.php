@@ -74,6 +74,17 @@ class PropertyNamesTest extends TestCase
         (new Validator())->validate($value, $schema, Constraint::CHECK_MODE_STRICT | Constraint::CHECK_MODE_EXCEPTIONS);
     }
 
+    public function testRangeKeywordsIgnoreNumericStrings(): void
+    {
+        $schema = json_decode(sprintf('{"$schema": "%s", "minimum": 10, "maximum": 1, "exclusiveMinimum": 5, "exclusiveMaximum": 5}', DraftIdentifiers::DRAFT_2020_12), false);
+        $value = '5';
+
+        $validator = new Validator();
+        $validator->validate($value, $schema, Constraint::CHECK_MODE_STRICT);
+
+        self::assertSame([], $validator->getErrors());
+    }
+
     public function numericPropertyNameProvider(): array
     {
         return [
@@ -86,6 +97,10 @@ class PropertyNamesTest extends TestCase
             'const, invalid' => ['{"const": "1"}', '{"2": true}', false],
             'enum, valid' => ['{"enum": ["1", "2"]}', '{"1": true, "2": true}', true],
             'enum, invalid' => ['{"enum": ["1", "2"]}', '{"3": true}', false],
+            'minimum is ignored' => ['{"minimum": 10}', '{"5": true}', true],
+            'maximum is ignored' => ['{"maximum": 1}', '{"5": true}', true],
+            'exclusiveMinimum is ignored' => ['{"exclusiveMinimum": 5}', '{"5": true}', true],
+            'exclusiveMaximum is ignored' => ['{"exclusiveMaximum": 5}', '{"5": true}', true],
         ];
     }
 
