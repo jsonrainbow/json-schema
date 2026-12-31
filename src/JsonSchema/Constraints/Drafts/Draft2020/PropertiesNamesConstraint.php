@@ -41,24 +41,28 @@ class PropertiesNamesConstraint implements ConstraintInterface
         $propertyNames = array_map('strval', array_keys(get_object_vars($value)));
 
         // the property names are checked without exceptions, so that a violation is reported as a propertyNames error
+        $violations = [];
         $initialConfig = $this->factory->getConfig();
         $this->factory->removeConfig(Constraint::CHECK_MODE_EXCEPTIONS);
-        $nameConstraint = new Draft2020Constraint($this->factory);
-        $this->factory->setConfig($initialConfig);
+        try {
+            $nameConstraint = new Draft2020Constraint($this->factory);
+            foreach ($propertyNames as $propertyName) {
+                $nameConstraint->reset();
+                $nameConstraint->check($propertyName, $schema->propertyNames, $path, $i);
 
-        foreach ($propertyNames as $propertyName) {
-            $nameConstraint->reset();
-            $nameConstraint->check($propertyName, $schema->propertyNames, $path, $i);
-            if ($nameConstraint->isValid()) {
-                continue;
+                $violatedKeywords = array_unique(array_map(static function (array $error): string {
+                    return $error['constraint']['name'];
+                }, $nameConstraint->getErrors()));
+                foreach ($violatedKeywords as $violatedKeyword) {
+                    $violations[] = ['name' => $propertyName, 'violating' => $violatedKeyword, 'propertyNames' => $schema->propertyNames];
+                }
             }
+        } finally {
+            $this->factory->setConfig($initialConfig);
+        }
 
-            $violatedKeywords = array_unique(array_map(static function (array $error): string {
-                return $error['constraint']['name'];
-            }, $nameConstraint->getErrors()));
-            foreach ($violatedKeywords as $violatedKeyword) {
-                $this->addError(ConstraintError::PROPERTY_NAMES(), $path, ['name' => $propertyName, 'violating' => $violatedKeyword, 'propertyNames' => $schema->propertyNames]);
-            }
+        foreach ($violations as $violation) {
+            $this->addError(ConstraintError::PROPERTY_NAMES(), $path, $violation);
         }
     }
 }
