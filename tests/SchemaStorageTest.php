@@ -431,10 +431,6 @@ JSON
         $this->assertNotContains('file://' . getcwd() . '/test/test/deep.json', $registered);
     }
 
-    /**
-     * A subschema named after a keyword must be traversed by expandRefs() on the same terms
-     * the scanner registers it on, otherwise it is registered with unexpanded references.
-     */
     public function testNestedIdsAndRefsAlongsideScalarKeywords(): void
     {
         $schema = json_decode('{
@@ -453,6 +449,10 @@ JSON
         $this->assertSame('string', $storage->resolveRef($code->allOf[0]->{'$ref'})->type);
     }
 
+    /**
+     * A subschema named after a keyword must be traversed by expandRefs() on the same terms
+     * the scanner registers it on, otherwise it is registered with unexpanded references.
+     */
     public function testRefsInsideASubschemaNamedAfterAKeywordAreExpanded(): void
     {
         $schema = json_decode(<<<'JSON'
