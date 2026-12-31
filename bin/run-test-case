@@ -158,10 +158,14 @@ if ($groupDesc !== null) {
     }
 }
 
-// Determine check mode (mirrors JsonSchemaTestSuiteTest::getCheckModeForDraft)
-$checkMode = in_array($draft, ['draft6', 'draft7', 'draft2019-09'], true)
+// Determine check mode (mirrors JsonSchemaTestSuiteTest::getCheckModeForTest)
+$checkMode = in_array($draft, ['draft6', 'draft7', 'draft2019-09', 'draft2020-12'], true)
     ? Constraint::CHECK_MODE_NORMAL | Constraint::CHECK_MODE_STRICT
     : Constraint::CHECK_MODE_NORMAL;
+// Format is an annotation by default as of Draft 2020-12, the optional format tests expect it to be asserted
+if (strpos(str_replace('\\', '/', $filePath), '/draft2020-12/optional/format/') !== false) {
+    $checkMode |= Constraint::CHECK_MODE_FORMAT_ASSERTION;
+}
 
 try {
     $draftIdentifier = DraftIdentifiers::fromConstraintName($draft ?? 'draft4');
