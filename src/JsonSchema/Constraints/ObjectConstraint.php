@@ -87,16 +87,19 @@ class ObjectConstraint extends Constraint
     {
         $this->validateMinMaxConstraint($element, $schema, $path);
 
+        // looked up by key, as in_array() would compare numeric strings such as "10" and "1e1" as numbers
+        $matches = array_flip($matches);
+
         foreach ($element as $i => $value) {
             $definition = $this->getProperty($properties, $i);
 
             // no additional properties allowed
-            if (!in_array($i, $matches) && $additionalProp === false && $this->inlineSchemaProperty !== $i && !$definition) {
+            if (!isset($matches[$i]) && $additionalProp === false && $this->inlineSchemaProperty !== $i && !$definition) {
                 $this->addError(ConstraintError::ADDITIONAL_PROPERTIES(), $path, ['property' => $i]);
             }
 
             // additional properties defined
-            if (!in_array($i, $matches) && $additionalProp && !$definition) {
+            if (!isset($matches[$i]) && $additionalProp && !$definition) {
                 if ($additionalProp === true) {
                     $this->checkUndefined($value, null, $path, $i, in_array($i, $this->appliedDefaults));
                 } else {

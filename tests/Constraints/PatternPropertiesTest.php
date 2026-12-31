@@ -11,6 +11,22 @@ class PatternPropertiesTest extends BaseTestCase
 
     public function getInvalidTests(): \Generator
     {
+        yield 'Additional property numerically equal to a matching one' => [
+            '{"10": 1, "1e1": 1}',
+            '{
+                "type": "object",
+                "patternProperties": {"^10$": {"type": "integer"}},
+                "additionalProperties": false
+            }',
+        ];
+        yield 'Additional property numerically equal to a matching one fails its own schema' => [
+            '{"10": 1, "1e1": 1}',
+            '{
+                "type": "object",
+                "patternProperties": {"^10$": {"type": "integer"}},
+                "additionalProperties": {"type": "string"}
+            }',
+        ];
         yield 'matches pattern but invalid schema for object' => [
             json_encode([
                 'someobject' => [
