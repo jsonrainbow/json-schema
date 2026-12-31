@@ -61,6 +61,13 @@ class UniqueItemsTest extends BaseTestCase
 
     public function getValidTests(): \Generator
     {
+        yield 'unique integers that are equal as floats' => [
+            'input' => sprintf('[%d, %d]', PHP_INT_MAX, PHP_INT_MAX - 1),
+            'schema' => '{
+                "type":"array",
+                "uniqueItems": true
+            }'
+        ];
         yield 'unique integers' => [
             'input' => '[1,2,3]',
             'schema' => '{

@@ -39,16 +39,8 @@ class CollectionConstraint extends Constraint
         }
 
         // Verify uniqueItems
-        if (isset($schema->uniqueItems) && $schema->uniqueItems) {
-            $count = count($value);
-            for ($x = 0; $x < $count - 1; $x++) {
-                for ($y = $x + 1; $y < $count; $y++) {
-                    if (DeepComparer::isEqual($value[$x], $value[$y])) {
-                        $this->addError(ConstraintError::UNIQUE_ITEMS(), $path);
-                        break 2;
-                    }
-                }
-            }
+        if (isset($schema->uniqueItems) && $schema->uniqueItems && DeepComparer::hasDuplicates($value)) {
+            $this->addError(ConstraintError::UNIQUE_ITEMS(), $path);
         }
 
         $this->validateItems($value, $schema, $path, $i);
