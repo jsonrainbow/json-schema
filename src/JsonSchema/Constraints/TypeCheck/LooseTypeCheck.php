@@ -65,6 +65,10 @@ class LooseTypeCheck implements TypeCheckInterface
      */
     private static function isAssociativeArray($arr)
     {
+        if (PHP_VERSION_ID >= 80100) {
+            return !\array_is_list($arr);
+        }
+
         return array_keys($arr) !== range(0, count($arr) - 1);
     }
 }
