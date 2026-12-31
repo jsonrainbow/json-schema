@@ -45,6 +45,8 @@ class Draft04ConstraintTest extends VeryBaseTestCase
             'maximum is inclusive by default' => ['{"maximum": 5}', 5, true],
             'maximum is exclusive with exclusiveMaximum' => ['{"maximum": 5, "exclusiveMaximum": true}', 5, false],
             'above maximum is invalid' => ['{"maximum": 5}', 6, false],
+            'minimum ignores a numeric string' => ['{"minimum": 10}', '5', true],
+            'maximum ignores a numeric string' => ['{"maximum": 1}', '5', true],
             'a float with zero fractional part is not an integer' => ['{"type": "integer"}', 1.0, false],
             'an integer is an integer' => ['{"type": "integer"}', 1, true],
             'a numeric string is not equal to a number in enum' => ['{"enum": [1]}', '1', false],
