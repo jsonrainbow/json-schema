@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- fix: Validate the uri, uri-reference and email formats as defined by RFC 3986 and RFC 5321 (email no longer accepts non-ASCII local parts) ([#1005](https://github.com/jsonrainbow/json-schema/pull/1005))
 - ci: Run the 32-bit job in the official i386 PHP image ([#1020](https://github.com/jsonrainbow/json-schema/pull/1020))
 - fix: Apply ECMA 262 semantics to pattern and patternProperties in the non-strict mode ([#1003](https://github.com/jsonrainbow/json-schema/pull/1003))
 
