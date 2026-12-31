@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix: Apply ECMA 262 semantics to pattern and patternProperties in the non-strict mode ([#1003](https://github.com/jsonrainbow/json-schema/pull/1003))
 
 ### Changed
+- Use strict membership checks for string enum values ([#1023](https://github.com/jsonrainbow/json-schema/pull/1023))
 - Simplify scalar comparisons in DeepComparer ([#1022](https://github.com/jsonrainbow/json-schema/pull/1022))
 - test: Pin the JSON Schema Test Suite to the last commit with the per-draft layout ([#1010](https://github.com/jsonrainbow/json-schema/pull/1010))
 
