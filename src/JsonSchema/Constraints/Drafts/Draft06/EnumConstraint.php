@@ -26,6 +26,15 @@ class EnumConstraint implements ConstraintInterface
             return;
         }
 
+        // Performance: a string can only equal an identical string, so skip the deep comparison
+        if (is_string($value) && is_array($schema->enum)) {
+            if (!in_array($value, $schema->enum, true)) {
+                $this->addError(ConstraintError::ENUM(), $path, ['enum' => $schema->enum]);
+            }
+
+            return;
+        }
+
         foreach ($schema->enum as $enumCase) {
             if (DeepComparer::isEqual($value, $enumCase)) {
                 return;

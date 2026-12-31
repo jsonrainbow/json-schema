@@ -38,6 +38,8 @@ class EnumConstraintTest extends VeryBaseTestCase
             'a numeric string does not match a float' => ['1.5', [1.5], false],
             'an integer does not match a numeric string' => [1, ['1'], false],
             'a numeric string in exponent notation does not match an integer' => ['1e0', [1], false],
+            'a string matches an identical string in a mixed enum' => ['01', [1, '1', true, null, '01'], true],
+            'a numeric string with a leading zero does not match in a mixed enum' => ['01', [1, '1', true, null], false],
         ];
     }
 }
