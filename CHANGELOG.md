@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix: Apply ECMA 262 semantics to pattern and patternProperties in the non-strict mode ([#1003](https://github.com/jsonrainbow/json-schema/pull/1003))
 
 ### Changed
+- Use array_is_list in LooseTypeCheck on PHP 8.1 and later ([#1025](https://github.com/jsonrainbow/json-schema/pull/1025))
 - Reuse the undefined fallback when validating object properties ([#1024](https://github.com/jsonrainbow/json-schema/pull/1024))
 - Reuse the UTF-8 string length when checking both bounds ([#1027](https://github.com/jsonrainbow/json-schema/pull/1027))
 - Use strict membership checks for string enum values ([#1023](https://github.com/jsonrainbow/json-schema/pull/1023))
