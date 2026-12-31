@@ -11,6 +11,10 @@ namespace JsonSchema\Tool;
  * is never read as the start of a shorthand class, and so that a shorthand class inside a
  * bracket expression ("[\w-]") is expanded into ranges instead of a nested bracket.
  *
+ * An unescaped "." outside a bracket expression is narrowed too: ECMA-262 lets "." match any
+ * character except a LineTerminator (LF, CR, LS and PS), while PCRE's "." excludes only LF, so
+ * it is rewritten to a negated class that also excludes CR, LS and PS.
+ *
  * @internal
  */
 class EcmaPatternConverter
@@ -75,6 +79,9 @@ class EcmaPatternConverter
                 $inClass = true;
             } elseif ($char === ']' && $inClass) {
                 $inClass = false;
+            } elseif ($char === '.' && !$inClass) {
+                $regex .= '[^\x{A}\x{D}\x{2028}\x{2029}]';
+                continue;
             } elseif ($char === '/') {
                 $char = '\/';
             }
