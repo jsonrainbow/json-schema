@@ -35,6 +35,8 @@ class DeepComparerTest extends TestCase
         yield 'Integer INT MIN' => [PHP_INT_MIN, PHP_INT_MIN];
         yield 'Integer INT MAX' => [PHP_INT_MAX, PHP_INT_MAX];
 
+        yield 'Integer and equivalent float' => [1, 1.0];
+        yield 'Float and equivalent integer' => [1.0, 1];
         yield 'Float PI' => [M_PI, M_PI];
 
         yield 'String' => ['hello world!', 'hello world!'];
@@ -53,12 +55,16 @@ class DeepComparerTest extends TestCase
         yield 'Null true' => [null, true];
         yield 'Boolean true/false' => [true, false];
 
+        yield 'Integer and boolean' => [1, true];
         yield 'Integer one/two' => [1, 2];
         yield 'Integer INT MIN/MAX' => [PHP_INT_MIN, PHP_INT_MAX];
 
         yield 'Float PI/' => [M_PI, M_E];
 
         yield 'String' => ['hello world!', 'hell0 w0rld!'];
+        yield 'Numeric strings with different spelling' => ['01', '1'];
+        yield 'Numeric string and integer' => ['1', 1];
+        yield 'Integer and numeric string' => [1, '1'];
 
         yield 'array of integer with smaller left side' => [[1, 3], [1, 2, 3]];
         yield 'array of integer with smaller right side' => [[1, 2, 3], [1, 3]];
