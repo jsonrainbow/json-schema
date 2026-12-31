@@ -33,6 +33,7 @@ class EnumConstraint extends Constraint
             return;
         }
 
+        // Performance: a string can only equal an identical string, so skip the deep comparison
         if (is_string($element) && is_array($schema->enum)) {
             if (!in_array($element, $schema->enum, true)) {
                 $this->addError(ConstraintError::ENUM(), $path, ['enum' => $schema->enum]);
