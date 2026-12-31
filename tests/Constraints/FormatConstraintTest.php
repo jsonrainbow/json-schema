@@ -147,6 +147,7 @@ class FormatConstraintTest extends BaseTestCase
         yield ['555 320 1212', 'phone'];
 
         yield ['http://bluebox.org', 'uri'];
+        yield ['htt:/bluebox.org', 'uri'];
         yield ['//bluebox.org', 'uri-reference'];
         yield ['/absolutePathReference/', 'uri-reference'];
         yield ['./relativePathReference/', 'uri-reference'];
@@ -157,6 +158,7 @@ class FormatConstraintTest extends BaseTestCase
         yield [4.2, 'uri-reference'];
 
         yield ['info@something.edu', 'email'];
+        yield ['info@somewhere', 'email'];
         yield [42, 'email'];
         yield [4.2, 'email'];
 
@@ -222,7 +224,7 @@ class FormatConstraintTest extends BaseTestCase
 
         yield ['1 123 4424', 'phone'];
 
-        yield ['htt:/bluebox.org', 'uri'];
+        yield ['ht!tp://bluebox.org', 'uri'];
         yield ['.relative:path/reference/', 'uri'];
         yield ['', 'uri'];
         yield ['//bluebox.org', 'uri'];
@@ -231,8 +233,6 @@ class FormatConstraintTest extends BaseTestCase
         yield ['./relative:PathReference/', 'uri'];
         yield ['relativePathReference/', 'uri'];
         yield ['relative/Path:Reference/', 'uri'];
-
-        yield ['info@somewhere', 'email'];
 
         yield ['256.2.2.2', 'ip-address'];
 
