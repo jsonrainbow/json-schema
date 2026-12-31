@@ -85,19 +85,19 @@ class ObjectConstraint extends Constraint
     public function validateElement($element, $matches, $schema = null, ?JsonPointer $path = null,
         $properties = null, $additionalProp = null)
     {
+        $undefinedConstraint = null;
         $this->validateMinMaxConstraint($element, $schema, $path);
 
-        $undefinedConstraint = null;
         foreach ($element as $i => $value) {
             $definition = $this->getProperty($properties, $i);
 
             // no additional properties allowed
-            if ($additionalProp === false && $this->inlineSchemaProperty !== $i && !$definition && !in_array($i, $matches)) {
+            if (!in_array($i, $matches) && $additionalProp === false && $this->inlineSchemaProperty !== $i && !$definition) {
                 $this->addError(ConstraintError::ADDITIONAL_PROPERTIES(), $path, ['property' => $i]);
             }
 
             // additional properties defined
-            if ($additionalProp && !$definition && !in_array($i, $matches)) {
+            if (!in_array($i, $matches) && $additionalProp && !$definition) {
                 if ($additionalProp === true) {
                     $this->checkUndefined($value, null, $path, $i, in_array($i, $this->appliedDefaults));
                 } else {

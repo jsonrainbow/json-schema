@@ -11,15 +11,6 @@ class PatternPropertiesTest extends BaseTestCase
 
     public function getInvalidTests(): \Generator
     {
-        yield 'Additional property fails its own schema' => [
-            '{"name":"example","sku-1":1,"sku-2":2,"enabled":42}',
-            '{
-                "type":"object",
-                "properties":{"name":{"type":"string"}},
-                "patternProperties":{"^sku-":{"type":"integer"}},
-                "additionalProperties":{"type":"boolean"}
-            }',
-        ];
         yield 'matches pattern but invalid schema for object' => [
             json_encode([
                 'someobject' => [
@@ -97,6 +88,15 @@ class PatternPropertiesTest extends BaseTestCase
                 ],
                 'additionalProperties' => false
             ])
+        ];
+        yield 'Additional property fails its own schema' => [
+            '{"name":"example","sku-1":1,"sku-2":2,"enabled":42}',
+            '{
+                "type":"object",
+                "properties":{"name":{"type":"string"}},
+                "patternProperties":{"^sku-":{"type":"integer"}},
+                "additionalProperties":{"type":"boolean"}
+            }',
         ];
     }
 
