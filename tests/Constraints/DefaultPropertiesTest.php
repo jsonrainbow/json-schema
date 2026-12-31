@@ -159,6 +159,16 @@ class DefaultPropertiesTest extends VeryBaseTestCase
                 '{"items":{"default":"b"}, "minItems": 3}',
                 '["a","b","b"]'
             ],
+            [// #24 default value inside a property matched by patternProperties
+                '{"foo":{"a":1}}',
+                '{"patternProperties":{"^f":{"properties":{"b":{"default":2}}}}}',
+                '{"foo":{"a":1,"b":2}}'
+            ],
+            [// #25 default value inside a property covered by additionalProperties
+                '{"foo":{"a":1}}',
+                '{"additionalProperties":{"properties":{"b":{"default":2}}}}',
+                '{"foo":{"a":1,"b":2}}'
+            ],
         ];
     }
 

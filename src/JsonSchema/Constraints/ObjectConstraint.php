@@ -50,7 +50,7 @@ class ObjectConstraint extends Constraint
         $this->validateElement($element, $matches, $schema, $path, $properties, $additionalProp);
     }
 
-    public function validatePatternProperties($element, ?JsonPointer $path, $patternProperties)
+    public function validatePatternProperties(&$element, ?JsonPointer $path, $patternProperties)
     {
         $matches = [];
         foreach ($patternProperties as $pregex => $schema) {
@@ -64,7 +64,7 @@ class ObjectConstraint extends Constraint
             foreach ($element as $i => $value) {
                 if (preg_match($fullRegex, (string) $i)) {
                     $matches[] = $i;
-                    $this->checkUndefined($value, $schema ?: new \stdClass(), $path, $i, in_array($i, $this->appliedDefaults));
+                    $this->checkProperty($element, $i, $value, $schema ?: new \stdClass(), $path);
                 }
             }
         }
@@ -82,7 +82,7 @@ class ObjectConstraint extends Constraint
      * @param \StdClass        $properties     Properties
      * @param mixed            $additionalProp Additional properties
      */
-    public function validateElement($element, $matches, $schema = null, ?JsonPointer $path = null,
+    public function validateElement(&$element, $matches, $schema = null, ?JsonPointer $path = null,
         $properties = null, $additionalProp = null)
     {
         $undefinedConstraint = null;
@@ -99,9 +99,9 @@ class ObjectConstraint extends Constraint
             // additional properties defined
             if (!in_array($i, $matches) && $additionalProp && !$definition) {
                 if ($additionalProp === true) {
-                    $this->checkUndefined($value, null, $path, $i, in_array($i, $this->appliedDefaults));
+                    $this->checkProperty($element, $i, $value, null, $path);
                 } else {
-                    $this->checkUndefined($value, $additionalProp, $path, $i, in_array($i, $this->appliedDefaults));
+                    $this->checkProperty($element, $i, $value, $additionalProp, $path);
                 }
             }
 
@@ -141,6 +141,32 @@ class ObjectConstraint extends Constraint
                 // Undefined constraint will check for is_object() and quit if is not - so why pass it?
                 $this->checkUndefined($property, $definition, $path, $i, in_array($i, $this->appliedDefaults));
             }
+        }
+    }
+
+    /**
+     * Validates a property that was read while iterating over the element, and stores the value
+     * again if coercion or defaults changed it
+     *
+     * @param mixed      $element Element the property belongs to
+     * @param int|string $i       Property name
+     * @param mixed      $value   Property value
+     * @param mixed      $schema  Property definition
+     */
+    private function checkProperty(&$element, $i, $value, $schema, ?JsonPointer $path): void
+    {
+        $original = $value;
+        $this->checkUndefined($value, $schema, $path, $i, in_array($i, $this->appliedDefaults));
+
+        // only write changed values, as readonly properties must not be assigned to
+        if ($value === $original) {
+            return;
+        }
+
+        if (is_array($element)) {
+            $element[$i] = $value;
+        } else {
+            $element->{$i} = $value;
         }
     }
 

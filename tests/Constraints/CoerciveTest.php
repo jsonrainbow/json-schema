@@ -183,6 +183,22 @@ class CoerciveTest extends VeryBaseTestCase
             }
         }
 
+        // properties that are only covered by additionalProperties or patternProperties
+        foreach (['"additionalProperties":{"type":"integer"}', '"patternProperties":{"^property":{"type":"integer"}}'] as $keyword) {
+            $schema = sprintf('{"type":"object",%s}', $keyword);
+            $tests[] = [$schema, '{"propertyOne":"17"}', 'string', 'integer', 17, true];
+            $tests[] = [$schema, '{"propertyOne":17}', 'integer', 'integer', 17, true];
+            $tests[] = [$schema, '{"propertyOne":"seventeen"}', 'string', null, null, false];
+        }
+        $tests[] = [
+            '{"type":"object","patternProperties":{"^other":{"type":"integer"}}}',
+            '{"propertyOne":"17"}', 'string', 'string', '17', true
+        ];
+        $tests[] = [
+            '{"type":"object","additionalProperties":{"type":"array","items":{"type":"integer"}}}',
+            '{"propertyOne":["17"]}', 'array', 'array', [17], true
+        ];
+
         return $tests;
     }
 
