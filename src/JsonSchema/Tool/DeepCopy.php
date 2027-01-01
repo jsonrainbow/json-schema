@@ -25,14 +25,30 @@ class DeepCopy
             throw new RuntimeException('Failed to encode input to JSON: ' . json_last_error_msg());
         }
 
-        return json_decode($json, self::isAssociativeArray($input));
+        return self::restoreArrays(json_decode($json), $input);
     }
 
     /**
+     * JSON does not tell associative arrays from objects, so follow the types of the input
+     *
+     * @param mixed $copy
      * @param mixed $input
+     *
+     * @return mixed
      */
-    private static function isAssociativeArray($input): bool
+    private static function restoreArrays($copy, $input)
     {
-        return is_array($input) && array_keys($input) !== range(0, count($input) - 1);
+        if (is_array($input)) {
+            $copy = (array) $copy;
+            foreach ($copy as $key => $value) {
+                $copy[$key] = self::restoreArrays($value, $input[$key]);
+            }
+        } elseif (is_object($input) && is_object($copy) && !$input instanceof \JsonSerializable) {
+            foreach (get_object_vars($input) as $key => $value) {
+                $copy->{$key} = self::restoreArrays($copy->{$key}, $value);
+            }
+        }
+
+        return $copy;
     }
 }

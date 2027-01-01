@@ -16,6 +16,13 @@ class ObjectConstraint extends Constraint
     protected $appliedDefaults = [];
 
     /**
+     * Values changed by patternProperties and additionalProperties, by property name
+     *
+     * @var array<int|string, array{original: mixed, value: mixed}>
+     */
+    private $changedProperties = [];
+
+    /**
      * {@inheritdoc}
      *
      * @param list<string> $appliedDefaults
@@ -34,6 +41,7 @@ class ObjectConstraint extends Constraint
         }
 
         $this->appliedDefaults = $appliedDefaults;
+        $this->changedProperties = [];
 
         $matches = [];
         if ($patternProperties) {
@@ -48,9 +56,11 @@ class ObjectConstraint extends Constraint
 
         // validate additional element properties & constraints
         $this->validateElement($element, $matches, $schema, $path, $properties, $additionalProp);
+
+        $this->storeChangedProperties($element);
     }
 
-    public function validatePatternProperties(&$element, ?JsonPointer $path, $patternProperties)
+    public function validatePatternProperties($element, ?JsonPointer $path, $patternProperties)
     {
         $matches = [];
         foreach ($patternProperties as $pregex => $schema) {
@@ -64,7 +74,7 @@ class ObjectConstraint extends Constraint
             foreach ($element as $i => $value) {
                 if (preg_match($fullRegex, (string) $i)) {
                     $matches[] = $i;
-                    $this->checkProperty($element, $i, $value, $schema ?: new \stdClass(), $path);
+                    $this->checkProperty($i, $value, $schema ?: new \stdClass(), $path);
                 }
             }
         }
@@ -82,7 +92,7 @@ class ObjectConstraint extends Constraint
      * @param \StdClass        $properties     Properties
      * @param mixed            $additionalProp Additional properties
      */
-    public function validateElement(&$element, $matches, $schema = null, ?JsonPointer $path = null,
+    public function validateElement($element, $matches, $schema = null, ?JsonPointer $path = null,
         $properties = null, $additionalProp = null)
     {
         $undefinedConstraint = null;
@@ -99,9 +109,9 @@ class ObjectConstraint extends Constraint
             // additional properties defined
             if (!in_array($i, $matches) && $additionalProp && !$definition) {
                 if ($additionalProp === true) {
-                    $this->checkProperty($element, $i, $value, null, $path);
+                    $this->checkProperty($i, $value, null, $path);
                 } else {
-                    $this->checkProperty($element, $i, $value, $additionalProp, $path);
+                    $this->checkProperty($i, $value, $additionalProp, $path);
                 }
             }
 
@@ -145,29 +155,81 @@ class ObjectConstraint extends Constraint
     }
 
     /**
-     * Validates a property that was read while iterating over the element, and stores the value
-     * again if coercion or defaults changed it
+     * Validates a property that was read while iterating over the element, and remembers the value
+     * if coercion or defaults changed it
      *
-     * @param mixed      $element Element the property belongs to
-     * @param int|string $i       Property name
-     * @param mixed      $value   Property value
-     * @param mixed      $schema  Property definition
+     * The element keeps its original value until all keywords have been checked, so that every
+     * matching subschema sees the same value.
+     *
+     * @param int|string $i      Property name
+     * @param mixed      $value  Property value
+     * @param mixed      $schema Property definition
      */
-    private function checkProperty(&$element, $i, $value, $schema, ?JsonPointer $path): void
+    private function checkProperty($i, $value, $schema, ?JsonPointer $path): void
     {
         $original = $value;
         $this->checkUndefined($value, $schema, $path, $i, in_array($i, $this->appliedDefaults));
 
-        // only write changed values, as readonly properties must not be assigned to
-        if ($value === $original) {
-            return;
+        if (!array_key_exists($i, $this->changedProperties) && !$this->isUnchanged($original, $value)) {
+            $this->changedProperties[$i] = ['original' => $original, 'value' => $value];
+        }
+    }
+
+    /**
+     * Stores the values changed by patternProperties and additionalProperties
+     *
+     * @param mixed $element
+     */
+    private function storeChangedProperties(&$element): void
+    {
+        foreach ($this->changedProperties as $i => $change) {
+            // a value already changed by `properties` takes precedence
+            if (!$this->isUnchanged($change['original'], $this->getProperty($element, (string) $i))) {
+                continue;
+            }
+
+            if (is_array($element)) {
+                $element[$i] = $change['value'];
+            } else {
+                $element->{$i} = $change['value'];
+            }
+        }
+    }
+
+    /**
+     * Compares by content, as anyOf and oneOf replace a value by a copy of it. Unchanged values must
+     * not be written back, because the property may be readonly.
+     *
+     * @param mixed $original
+     * @param mixed $value
+     */
+    private function isUnchanged($original, $value): bool
+    {
+        if ($original === $value) {
+            return true;
         }
 
-        if (is_array($element)) {
-            $element[$i] = $value;
-        } else {
-            $element->{$i} = $value;
+        // The copy is made through JSON, which turns 1.0 into 1
+        if ((is_int($original) || is_float($original)) && (is_int($value) || is_float($value))) {
+            return $original == $value;
         }
+
+        if (is_object($original) && is_object($value)) {
+            $original = get_object_vars($original);
+            $value = get_object_vars($value);
+        }
+
+        if (!is_array($original) || !is_array($value) || count($original) !== count($value)) {
+            return false;
+        }
+
+        foreach ($original as $key => $item) {
+            if (!array_key_exists($key, $value) || !$this->isUnchanged($item, $value[$key])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
