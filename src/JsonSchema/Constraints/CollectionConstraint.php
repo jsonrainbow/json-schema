@@ -42,8 +42,10 @@ class CollectionConstraint extends Constraint
         if (isset($schema->uniqueItems) && $schema->uniqueItems) {
             $count = count($value);
             for ($x = 0; $x < $count - 1; $x++) {
+                $left = $value[$x];
+                $isString = is_string($left);
                 for ($y = $x + 1; $y < $count; $y++) {
-                    if (DeepComparer::isEqual($value[$x], $value[$y])) {
+                    if ($isString ? $left === $value[$y] : DeepComparer::isEqual($left, $value[$y])) {
                         $this->addError(ConstraintError::UNIQUE_ITEMS(), $path);
                         break 2;
                     }
