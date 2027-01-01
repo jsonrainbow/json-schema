@@ -626,11 +626,6 @@ parameters:
 			path: src/JsonSchema/Iterator/ObjectIterator.php
 
 		-
-			message: "#^Access to an undefined property object\\:\\:\\$properties\\.$#"
-			count: 3
-			path: src/JsonSchema/SchemaStorage.php
-
-		-
 			message: "#^Argument of an invalid type array\\|stdClass supplied for foreach, only iterables are supported\\.$#"
 			count: 1
 			path: src/JsonSchema/SchemaStorage.php
