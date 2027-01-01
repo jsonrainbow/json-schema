@@ -431,6 +431,24 @@ JSON
         $this->assertNotContains('file://' . getcwd() . '/test/test/deep.json', $registered);
     }
 
+    public function testNestedIdsAndRefsAlongsideScalarKeywords(): void
+    {
+        $schema = json_decode('{
+            "title": "Product",
+            "additionalProperties": false,
+            "properties": {
+                "code": {"id": "code.json", "allOf": [{"$ref": "text.json"}]},
+                "text": {"id": "text.json", "type": "string", "maxLength": 20}
+            }
+        }');
+        $storage = new SchemaStorage();
+        $storage->addSchema('http://example.org/root.json', $schema);
+
+        $code = $storage->getSchema('http://example.org/code.json');
+        $this->assertSame('http://example.org/text.json#', $code->allOf[0]->{'$ref'});
+        $this->assertSame('string', $storage->resolveRef($code->allOf[0]->{'$ref'})->type);
+    }
+
     /**
      * A subschema named after a keyword must be traversed by expandRefs() on the same terms
      * the scanner registers it on, otherwise it is registered with unexpanded references.
