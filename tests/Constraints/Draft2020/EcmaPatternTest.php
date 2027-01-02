@@ -106,4 +106,61 @@ JSON
             ],
         ];
     }
+
+    /**
+     * @dataProvider provideTrailingNewlineCases
+     */
+    public function testDollarOnlyMatchesAtTheEndOfTheInput(string $schema, string $data, bool $expectedToBeValid): void
+    {
+        $validator = new Validator();
+        $decodedData = json_decode($data);
+        $validator->validate($decodedData, json_decode($schema), Constraint::CHECK_MODE_STRICT);
+
+        self::assertSame($expectedToBeValid, $validator->isValid(), (string) json_encode($validator->getErrors()));
+    }
+
+    /**
+     * @return array<string, array{string, string, bool}>
+     */
+    public static function provideTrailingNewlineCases(): array
+    {
+        return [
+            '$ does not match before a trailing newline in pattern' => [
+                <<<'JSON'
+                {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                }
+JSON
+                ,
+                '"5\\n"',
+                false,
+            ],
+            '$ matches at the end of the input in pattern' => [
+                <<<'JSON'
+                {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                }
+JSON
+                ,
+                '"5"',
+                true,
+            ],
+            '$ does not match before a trailing newline in patternProperties' => [
+                <<<'JSON'
+                {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "patternProperties": {"^[0-9]+$": {"type": "string"}},
+                    "additionalProperties": false
+                }
+JSON
+                ,
+                '{"5\\n": "ok"}',
+                false,
+            ],
+        ];
+    }
 }
