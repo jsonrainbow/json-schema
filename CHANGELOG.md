@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- fix: Resolve dot segments and network-path references in $ref as RFC 3986 defines ([#1016](https://github.com/jsonrainbow/json-schema/pull/1016))
 - fix: Do not let $ in a pattern match before a trailing newline ([#1013](https://github.com/jsonrainbow/json-schema/pull/1013))
 - fix: Validate the uri, uri-reference and email formats as defined by RFC 3986 and RFC 5321 (email no longer accepts non-ASCII local parts) ([#1005](https://github.com/jsonrainbow/json-schema/pull/1005))
 - ci: Run the 32-bit job in the official i386 PHP image ([#1020](https://github.com/jsonrainbow/json-schema/pull/1020))
