@@ -65,6 +65,9 @@ class FormatConstraintTest extends VeryBaseTestCase
         yield 'IDN e-mail format with trailing dot in the domain' => ['δοκιμή@example.com.', 'idn-email'];
         yield 'IDN e-mail format with consecutive dots in the local part' => ['a..b@example.com', 'idn-email'];
         yield 'IDN e-mail format with local part exceeding 64 octets' => [str_repeat('a', 65) . '@example.com', 'idn-email'];
+        yield 'IDN e-mail format with invalid IPv4 address literal' => ['δοκιμή@[127.0.0.300]', 'idn-email'];
+        yield 'IDN e-mail format with IPv6 address literal without the tag' => ['δοκιμή@[::1]', 'idn-email'];
+        yield 'IDN e-mail format with unterminated address literal' => ['δοκιμή@[127.0.0.1', 'idn-email'];
         yield 'Relative JSON pointer format with leading zero' => ['01/a', 'relative-json-pointer'];
         yield 'Relative JSON pointer format with negative prefix' => ['-1/foo', 'relative-json-pointer'];
         yield 'Relative JSON pointer format with octothorpe followed by a JSON pointer' => ['1#/foo', 'relative-json-pointer'];
@@ -82,6 +85,8 @@ class FormatConstraintTest extends VeryBaseTestCase
         yield 'IRI reference format with IPvFuture literal' => ['//[V1.fe]/p', 'iri-reference'];
         yield 'IDN e-mail format' => ['실례@실례.테스트', 'idn-email'];
         yield 'IDN e-mail format with quoted local part' => ['"a b"@example.com', 'idn-email'];
+        yield 'IDN e-mail format with IPv4 address literal' => ['δοκιμή@[127.0.0.1]', 'idn-email'];
+        yield 'IDN e-mail format with IPv6 address literal' => ['δοκιμή@[IPv6:2001:db8::1]', 'idn-email'];
         yield 'Relative JSON pointer format' => ['2/0/baz/1/zip', 'relative-json-pointer'];
         yield 'Relative JSON pointer format with octothorpe' => ['0#', 'relative-json-pointer'];
         yield 'Relative JSON pointer format with multi-digit prefix only' => ['100', 'relative-json-pointer'];
