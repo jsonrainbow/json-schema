@@ -56,7 +56,7 @@
                 "source": {
                     "type": "git",
                     "url": "https://github.com/json-schema/JSON-Schema-Test-Suite",
-                    "reference": "7d518fe8d293ea1cffd277ed3e908c23f8d2d78c"
+                    "reference": "8f7e745eaa5ff454a220ecfadcbb8630692ff240"
                 }
             }
         }
