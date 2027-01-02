@@ -12,22 +12,23 @@ class Draft4Test extends BaseDraftTestCase
     /**
      * {@inheritdoc}
      */
-    protected function getFilePaths(): array
+    protected function getRelease(): int
     {
-        return [
-            realpath(__DIR__ . self::RELATIVE_TESTS_ROOT . '/draft4'),
-            realpath(__DIR__ . self::RELATIVE_TESTS_ROOT . '/draft4/optional')
-        ];
+        return 4;
     }
 
     public function getInvalidTests(): \Generator
     {
         $skip = [
-            'ref.json / Location-independent identifier / mismatch',
-            'ref.json / Location-independent identifier with base URI change in subschema / mismatch',
-            'ref.json / id must be resolved against nearest parent, not just immediate parent / non-number is invalid',
-            'refRemote.json / Location-independent identifier in remote ref / string is invalid',
-            'refRemote.json / base URI change - change folder / string is invalid'
+            // multipleOf compares with a fixed tolerance, which also accepts values very close to a multiple
+            'multipleOf.json / multipleOf instance much smaller than the divisor / 1e-20 is not a multiple of 1',
+            'multipleOf.json / multipleOf instance very close to a multiple / 8.75000000000001 is not multiple of 0.25',
+            // Optional: the . of a pattern matches \r, U+2028 and U+2029, unlike in ECMA 262
+            'optional/ecmascript-regex.json / ECMA 262 regex . does not match line terminators / carriage return does not match',
+            'optional/ecmascript-regex.json / ECMA 262 regex . does not match line terminators / line separator does not match',
+            'optional/ecmascript-regex.json / ECMA 262 regex . does not match line terminators / paragraph separator does not match',
+            // Legacy additionalItems still applies when items is a single schema, changing it is a BC break
+            'items.json / when items is schema, additionalItems does nothing / invalid with a array of mixed types',
         ];
 
         foreach (parent::getInvalidTests() as $name => $testcase) {
@@ -55,13 +56,7 @@ class Draft4Test extends BaseDraftTestCase
 
     public function getValidTests(): \Generator
     {
-        $skip = [
-            'ref.json / Location-independent identifier / match',
-            'ref.json / Location-independent identifier with base URI change in subschema / match',
-            'ref.json / id must be resolved against nearest parent, not just immediate parent / number is valid',
-            'refRemote.json / Location-independent identifier in remote ref / integer is valid',
-            'refRemote.json / base URI change - change folder / number is valid',
-        ];
+        $skip = [];
 
         if ($this->is32Bit()) {
             $skip[] = 'multipleOf.json / small multiple of large integer / any integer is a multiple of 1e-8'; // Test case contains a number which doesn't fit in 32 bits
@@ -101,12 +96,8 @@ class Draft4Test extends BaseDraftTestCase
         return [
             // Optional
             'bignum.json',
-            'ecmascript-regex.json',
-            'format.json',
             'float-overflow.json',
-            'zeroTerminatedFloats.json',
-            // Required
-            'not.json' // only one test case failing
+            'zero-terminated-floats.json',
         ];
     }
 }
