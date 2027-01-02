@@ -150,17 +150,7 @@ class JsonSchemaTestSuiteTest extends TestCase
             '[draft3/optional/bignum.json]: integer: a negative bignum is an integer is expected to be valid',
             '[draft4/optional/bignum.json]: integer: a bignum is an integer is expected to be valid',
             '[draft4/optional/bignum.json]: integer: a negative bignum is an integer is expected to be valid',
-            '[draft3/optional/bignum.json]: divisibleBy with integers above 2^53: 1e20 is not divisible by 3 is expected to be invalid',
-            '[draft4/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid',
-            '[draft6/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid',
-            '[draft7/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid',
-            '[draft2019-09/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid',
 
-            // Optional: float-overflow — PHP float precision differs from the ECMAScript model
-            '[draft4/optional/float-overflow.json]: all integers are multiples of 0.5, if overflow is handled: valid if optional overflow handling is implemented is expected to be valid',
-            '[draft6/optional/float-overflow.json]: all integers are multiples of 0.5, if overflow is handled: valid if optional overflow handling is implemented is expected to be valid',
-            '[draft7/optional/float-overflow.json]: all integers are multiples of 0.5, if overflow is handled: valid if optional overflow handling is implemented is expected to be valid',
-            '[draft2019-09/optional/float-overflow.json]: all integers are multiples of 0.5, if overflow is handled: valid if optional overflow handling is implemented is expected to be valid',
             // Optional: cross-draft — cross-draft schema resolution ($ref across drafts) is not implemented
             '[draft7/optional/cross-draft.json]: refs to future drafts are processed as future drafts: missing bar is invalid is expected to be invalid',
             '[draft2019-09/optional/cross-draft.json]: refs to future drafts are processed as future drafts: first item not a string is invalid is expected to be invalid',

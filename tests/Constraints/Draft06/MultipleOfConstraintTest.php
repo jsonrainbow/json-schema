@@ -47,4 +47,26 @@ class MultipleOfConstraintTest extends VeryBaseTestCase
 
         $this->assertCount(1, $constraint->getErrors());
     }
+
+    public function testAValueVeryCloseToAMultipleIsReported(): void
+    {
+        $constraint = new MultipleOfConstraint();
+        $schema = (object) ['multipleOf' => 0.25];
+        $value = 8.75000000000001;
+
+        $constraint->check($value, $schema);
+
+        $this->assertCount(1, $constraint->getErrors());
+    }
+
+    public function testALargeDecimalThatIsAMultipleIsValid(): void
+    {
+        $constraint = new MultipleOfConstraint();
+        $schema = (object) ['multipleOf' => 0.01];
+        $value = 1000000.07;
+
+        $constraint->check($value, $schema);
+
+        $this->assertSame([], $constraint->getErrors());
+    }
 }

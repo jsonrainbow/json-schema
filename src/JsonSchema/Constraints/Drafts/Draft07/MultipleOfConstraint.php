@@ -9,6 +9,7 @@ use JsonSchema\Constraints\ConstraintInterface;
 use JsonSchema\Constraints\Factory;
 use JsonSchema\Entity\ErrorBagProxy;
 use JsonSchema\Entity\JsonPointer;
+use JsonSchema\Tool\Divisibility;
 
 class MultipleOfConstraint implements ConstraintInterface
 {
@@ -33,22 +34,10 @@ class MultipleOfConstraint implements ConstraintInterface
             return;
         }
 
-        if ($this->isMultipleOf($value, $schema->multipleOf)) {
+        if (Divisibility::isMultipleOf($value, $schema->multipleOf)) {
             return;
         }
 
         $this->addError(ConstraintError::MULTIPLE_OF(), $path, ['multipleOf' => $schema->multipleOf, 'found' => $value]);
-    }
-
-    /**
-     * @param int|float $number1
-     * @param int|float $number2
-     */
-    private function isMultipleOf($number1, $number2): bool
-    {
-        $modulus = ($number1 - round($number1 / $number2) * $number2);
-        $precision = 0.0000000001;
-
-        return -$precision < $modulus && $modulus < $precision;
     }
 }
