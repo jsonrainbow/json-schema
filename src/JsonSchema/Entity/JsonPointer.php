@@ -50,11 +50,9 @@ class JsonPointer
     }
 
     /**
-     * @param string $propertyPathString
-     *
      * @return string[]
      */
-    private function decodePropertyPaths($propertyPathString)
+    private function decodePropertyPaths(string $propertyPathString): array
     {
         $paths = [];
         foreach (explode('/', trim($propertyPathString, '/')) as $path) {
@@ -68,9 +66,9 @@ class JsonPointer
     }
 
     /**
-     * @return array
+     * @return string[]
      */
-    private function encodePropertyPaths()
+    private function encodePropertyPaths(): array
     {
         return array_map(
             [$this, 'encodePath'],
@@ -78,22 +76,12 @@ class JsonPointer
         );
     }
 
-    /**
-     * @param string $path
-     *
-     * @return string
-     */
-    private function decodePath($path)
+    private function decodePath(string $path): string
     {
         return strtr($path, ['~1' => '/', '~0' => '~', '%25' => '%']);
     }
 
-    /**
-     * @param string $path
-     *
-     * @return string
-     */
-    private function encodePath($path)
+    private function encodePath(string $path): string
     {
         return strtr($path, ['/' => '~1', '~' => '~0', '%' => '%25']);
     }
