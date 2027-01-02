@@ -33,7 +33,8 @@ class SchemaStorage implements SchemaStorageInterface
 
     /**
      * Schemas named by a plain-name fragment, keyed by the absolute uri including that fragment:
-     * a fragment-only id in draft-04 to draft-07, or an $anchor in draft 2019-09.
+     * a fragment-only id in draft-04 to draft-07, an $anchor since draft 2019-09, or a
+     * $dynamicAnchor in draft 2020-12.
      *
      * @var array<string, object>
      */
@@ -325,6 +326,11 @@ class SchemaStorage implements SchemaStorageInterface
 
         if (property_exists($schema, '$anchor') && is_string($schema->{'$anchor'})) {
             $this->anchors[$this->uriResolver->resolve('#' . $schema->{'$anchor'}, $baseId)] = $schema;
+        }
+
+        // To a $ref, a $dynamicAnchor is the same as an $anchor
+        if (property_exists($schema, '$dynamicAnchor') && is_string($schema->{'$dynamicAnchor'})) {
+            $this->anchors[$this->uriResolver->resolve('#' . $schema->{'$dynamicAnchor'}, $baseId)] = $schema;
         }
 
         return $baseId;
