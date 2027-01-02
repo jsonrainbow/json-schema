@@ -11,7 +11,8 @@ namespace JsonSchema\Tool;
  * is never read as the start of a shorthand class, and so that a shorthand class inside a
  * bracket expression ("[\w-]") is expanded into ranges instead of a nested bracket.
  *
- * The "D" modifier keeps "$" from matching before a trailing newline, as it does in PCRE but not in ECMA-262.
+ * In PCRE "$" also matches before a trailing newline, in ECMA-262 it does not; the "D" modifier
+ * disables that.
  *
  * @internal
  */

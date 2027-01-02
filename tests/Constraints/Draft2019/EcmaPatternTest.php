@@ -104,6 +104,27 @@ JSON
                 '{"5": "ok"}',
                 true,
             ],
+        ];
+    }
+
+    /**
+     * @dataProvider provideTrailingNewlineCases
+     */
+    public function testDollarOnlyMatchesAtTheEndOfTheInput(string $schema, string $data, bool $expectedToBeValid): void
+    {
+        $validator = new Validator();
+        $decodedData = json_decode($data);
+        $validator->validate($decodedData, json_decode($schema), Constraint::CHECK_MODE_STRICT);
+
+        self::assertSame($expectedToBeValid, $validator->isValid(), (string) json_encode($validator->getErrors()));
+    }
+
+    /**
+     * @return array<string, array{string, string, bool}>
+     */
+    public static function provideTrailingNewlineCases(): array
+    {
+        return [
             '$ does not match before a trailing newline in pattern' => [
                 <<<'JSON'
                 {
