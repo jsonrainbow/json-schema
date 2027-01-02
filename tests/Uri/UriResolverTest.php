@@ -158,8 +158,19 @@ class UriResolverTest extends TestCase
             'network-path reference with dot segments' => ['https://h/a/c?q#f', '//h/a/./b/../c?q#f', 'https://example.com/y'],
             'network-path reference without a path' => ['http://other.example.com?q', '//other.example.com?q', 'http://example.com/a.json'],
             'network-path reference against a file' => ['file://server/share/b.json', '//server/share/b.json', 'file:///schemas/a.json'],
-            'double slash inside a relative path' => ['http://example.com/a/b/c.json', 'b//c.json', 'http://example.com/a/a.json'],
+            'network-path reference with a double slash' => ['http://h/a//b', '//h/a//b', 'http://example.com/a.json'],
         ];
+    }
+
+    /**
+     * Deliberately differs from RFC 3986, which keeps the empty segment ("/a/b//c.json")
+     */
+    public function testResolveCollapsesDoubleSlashInRelativePath(): void
+    {
+        $this->assertSame(
+            'http://example.com/a/b/c.json',
+            $this->resolver->resolve('b//c.json', 'http://example.com/a/a.json')
+        );
     }
 
     public function testResolveKeepsNetworkPathReferenceWithoutBase(): void

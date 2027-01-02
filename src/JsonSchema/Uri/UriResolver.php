@@ -123,6 +123,7 @@ class UriResolver implements UriResolverInterface
             }
 
             $components['scheme'] = $baseComponents['scheme'];
+            // Double slashes are kept as the RFC defines, unlike in combineRelativePathWithBasePath()
             $components['path'] = self::removeDotSegments($path);
 
             return $this->generate($components);
