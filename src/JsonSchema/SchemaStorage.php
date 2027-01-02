@@ -181,8 +181,51 @@ class SchemaStorage implements SchemaStorageInterface
      */
     public function resolveRef(string $ref, $resolveStack = [])
     {
+        $refSchema = $this->findReferencedSchema($ref, $resolveStack);
+
+        // a reference to a whole document is not followed any further
+        if (!$this->isAnchorReference($ref) && (new JsonPointer($ref))->getPropertyPaths() === []) {
+            return $refSchema;
+        }
+
+        return $this->resolveRefSchema($refSchema, $resolveStack);
+    }
+
+    /**
+     * Returns the schema a $ref points to, without following the $ref of that schema
+     *
+     * Since draft 2019-09 the keywords next to a $ref apply as well, so each schema in a chain of
+     * references has to be evaluated, not only the last one.
+     *
+     * @return mixed
+     */
+    public function resolveRefTarget(object $schema)
+    {
+        if (!property_exists($schema, '$ref') || !is_string($schema->{'$ref'})) {
+            return $schema;
+        }
+
+        $target = $this->findReferencedSchema($schema->{'$ref'}, [$schema]);
+
+        if (is_object($target) && property_exists($target, '$ref') && is_string($target->{'$ref'})) {
+            // follow the whole chain, which throws if it is infinite or cannot be resolved
+            $this->resolveRefSchema($schema);
+
+            return $target;
+        }
+
+        return $this->resolveRefSchema($target);
+    }
+
+    /**
+     * @param list<object> $resolveStack
+     *
+     * @return mixed
+     */
+    private function findReferencedSchema(string $ref, array $resolveStack)
+    {
         if ($this->isAnchorReference($ref)) {
-            return $this->resolveAnchor($ref, $resolveStack);
+            return $this->findAnchor($ref);
         }
 
         $jsonPointer = new JsonPointer($ref);
@@ -198,12 +241,16 @@ class SchemaStorage implements SchemaStorageInterface
 
         // get & process the schema
         $refSchema = $this->getSchema($fileName);
-        foreach ($jsonPointer->getPropertyPaths() as $path) {
+        foreach ($jsonPointer->getPropertyPaths() as $index => $path) {
+            if ($index > 0) {
+                $refSchema = $this->resolveRefSchema($refSchema, $resolveStack);
+            }
+
             $path = urldecode($path);
             if (is_object($refSchema) && property_exists($refSchema, $path)) {
-                $refSchema = $this->resolveRefSchema($refSchema->{$path}, $resolveStack);
+                $refSchema = $refSchema->{$path};
             } elseif (is_array($refSchema) && array_key_exists($path, $refSchema)) {
-                $refSchema = $this->resolveRefSchema($refSchema[$path], $resolveStack);
+                $refSchema = $refSchema[$path];
             } else {
                 throw new UnresolvableJsonPointerException(sprintf(
                     'File: %s is found, but could not resolve fragment: %s',
@@ -355,13 +402,11 @@ class SchemaStorage implements SchemaStorageInterface
     }
 
     /**
-     * Resolve a reference whose fragment is a plain name (an anchor) rather than a JSON pointer
-     *
-     * @param list<object> $resolveStack
+     * Find the schema for a reference whose fragment is a plain name (an anchor) rather than a JSON pointer
      *
      * @return mixed
      */
-    private function resolveAnchor(string $ref, array $resolveStack)
+    private function findAnchor(string $ref)
     {
         // load the document first, as retrieving it is what registers the anchors it declares
         $fileName = explode('#', $ref, 2)[0];
@@ -377,7 +422,7 @@ class SchemaStorage implements SchemaStorageInterface
             ));
         }
 
-        return $this->resolveRefSchema($this->anchors[$ref], $resolveStack);
+        return $this->anchors[$ref];
     }
 
     private function findSchemaIdInObject(object $schema): ?string

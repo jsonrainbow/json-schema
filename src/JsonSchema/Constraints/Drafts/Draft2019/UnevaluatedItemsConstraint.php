@@ -78,7 +78,7 @@ class UnevaluatedItemsConstraint implements ConstraintInterface
 
             try {
                 $visitedRefs[] = $reference;
-                $resolvedSchema = $this->factory->getSchemaStorage()->resolveRefSchema($schema);
+                $resolvedSchema = $this->factory->resolveRefTarget($schema);
                 if (is_object($resolvedSchema)) {
                     $evaluated = max($evaluated, $this->countEvaluatedItems($resolvedSchema, $value, $path, $visitedRefs, true));
                 }
