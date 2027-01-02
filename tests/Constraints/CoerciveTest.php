@@ -183,6 +183,22 @@ class CoerciveTest extends VeryBaseTestCase
             }
         }
 
+        // properties that are only covered by additionalProperties or patternProperties
+        foreach (['"additionalProperties":{"type":"integer"}', '"patternProperties":{"^property":{"type":"integer"}}'] as $keyword) {
+            $schema = sprintf('{"type":"object",%s}', $keyword);
+            $tests[] = [$schema, '{"propertyOne":"17"}', 'string', 'integer', 17, true];
+            $tests[] = [$schema, '{"propertyOne":17}', 'integer', 'integer', 17, true];
+            $tests[] = [$schema, '{"propertyOne":"seventeen"}', 'string', null, null, false];
+        }
+        $tests[] = [
+            '{"type":"object","patternProperties":{"^other":{"type":"integer"}}}',
+            '{"propertyOne":"17"}', 'string', 'string', '17', true
+        ];
+        $tests[] = [
+            '{"type":"object","additionalProperties":{"type":"array","items":{"type":"integer"}}}',
+            '{"propertyOne":["17"]}', 'array', 'array', [17], true
+        ];
+
         return $tests;
     }
 
@@ -241,5 +257,64 @@ class CoerciveTest extends VeryBaseTestCase
         $v = new Validator();
         $v->coerce($input, $schema);
         $this->assertEquals('{"propertyOne":10}', json_encode($input));
+    }
+
+    /**
+     * @dataProvider provideOverlappingSubschemas
+     *
+     * @param mixed $expected
+     */
+    public function testOverlappingSubschemasSeeTheOriginalValue(string $schema, $expected): void
+    {
+        foreach ([false, true] as $assoc) {
+            $data = json_decode('{"ab":"17"}', $assoc);
+            $validator = new Validator($this->factory);
+            $validator->validate($data, json_decode($schema));
+
+            self::assertTrue($validator->isValid(), json_encode($validator->getErrors()));
+            self::assertSame($expected, ((array) $data)['ab']);
+        }
+    }
+
+    public function provideOverlappingSubschemas(): \Generator
+    {
+        yield 'two patterns' => ['{"patternProperties":{"^a":{"type":"integer"},"b$":{"enum":["17"]}}}', 17];
+        yield 'two patterns, other order' => ['{"patternProperties":{"b$":{"enum":["17"]},"^a":{"type":"integer"}}}', 17];
+        yield 'pattern and property' => ['{"properties":{"ab":{"enum":["17"]}},"patternProperties":{"^a":{"type":"integer"}}}', 17];
+    }
+
+    /**
+     * @dataProvider provideCombinedSchemas
+     */
+    public function testUnchangedObjectIsNotReplaced(string $keyword, string $combined): void
+    {
+        $child = (object) ['n' => 1.0, 'list' => [['k' => 1]]];
+        $data = (object) ['propertyOne' => $child];
+        $validator = new Validator($this->factory);
+        $validator->validate($data, json_decode(sprintf('{"%s":%s}', $keyword, $combined)));
+
+        self::assertTrue($validator->isValid(), json_encode($validator->getErrors()));
+        self::assertSame($child, $data->propertyOne);
+    }
+
+    /**
+     * @dataProvider provideCombinedSchemas
+     */
+    public function testNestedAssociativeArraysStayArrays(string $keyword, string $combined): void
+    {
+        $data = $expected = ['propertyOne' => [['k' => 1]]];
+        $validator = new Validator($this->factory);
+        $validator->validate($data, json_decode(sprintf('{"%s":%s}', $keyword, str_replace('object', 'array', $combined))));
+
+        self::assertTrue($validator->isValid(), json_encode($validator->getErrors()));
+        self::assertSame($expected, $data);
+    }
+
+    public function provideCombinedSchemas(): \Generator
+    {
+        foreach (['anyOf', 'oneOf'] as $combinator) {
+            yield "additionalProperties, $combinator" => ['additionalProperties', sprintf('{"%s":[{"type":"object"}]}', $combinator)];
+            yield "patternProperties, $combinator" => ['patternProperties', sprintf('{"^p":{"%s":[{"type":"object"}]}}', $combinator)];
+        }
     }
 }

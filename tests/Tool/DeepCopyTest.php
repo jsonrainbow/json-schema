@@ -50,4 +50,25 @@ class DeepCopyTest extends TestCase
 
         self::assertEquals($input, $result);
     }
+
+    /**
+     * @dataProvider provideMixedArraysAndObjects
+     *
+     * @param mixed $input
+     */
+    public function testKeepsArraysAndObjectsApart($input): void
+    {
+        $result = DeepCopy::copyOf($input);
+
+        self::assertSame(var_export($input, true), var_export($result, true));
+    }
+
+    public function provideMixedArraysAndObjects(): \Generator
+    {
+        yield 'associative array in a list' => [[['k' => 1]]];
+        yield 'associative array in an object' => [(object) ['foo' => ['k' => [1, 2]]]];
+        yield 'object in an associative array' => [['foo' => (object) ['k' => 1]]];
+        yield 'empty array and object' => [['foo' => [], 'bar' => new \stdClass()]];
+        yield 'numeric keys' => [[3 => ['5' => 'a']]];
+    }
 }
