@@ -47,7 +47,7 @@ class EmailValidator
     /**
      * Validates an IPv4 or IPv6 address literal of RFC 5321, section 4.1.3.
      */
-    private static function isValidAddressLiteral(string $domain): bool
+    public static function isValidAddressLiteral(string $domain): bool
     {
         if (preg_match('/^\[(?:(?<ipv4>[0-9.]++)|IPv6:(?<ipv6>[0-9A-Fa-f:.]++))]\z/i', $domain, $matches) !== 1) {
             return false;

@@ -291,7 +291,8 @@ class FormatConstraint implements ConstraintInterface
             return false;
         }
 
-        return $this->validateInternationalizedHostname($domain);
+        // RFC 6531 only extends the domain with U-labels, an address literal stays as RFC 5321 defines it
+        return EmailValidator::isValidAddressLiteral($domain) || $this->validateInternationalizedHostname($domain);
     }
 
     private function validateInternationalizedHostname(string $host): bool
