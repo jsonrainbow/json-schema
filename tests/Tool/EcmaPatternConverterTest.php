@@ -47,5 +47,9 @@ class EcmaPatternConverterTest extends TestCase
         yield 'escaped slash' => ['pattern' => '^a\/b$', 'subject' => 'a/b', 'expectedToMatch' => true];
         yield 'ECMA long property name for digits' => ['pattern' => '^\p{digit}$', 'subject' => '٣', 'expectedToMatch' => true];
         yield 'ECMA long property name for letters' => ['pattern' => '^\p{Letter}$', 'subject' => 'é', 'expectedToMatch' => true];
+        yield '$ does not match before a trailing newline' => ['pattern' => '^[0-9]+$', 'subject' => "5\n", 'expectedToMatch' => false];
+        yield '$ matches at the end of the input' => ['pattern' => '^[0-9]+$', 'subject' => '5', 'expectedToMatch' => true];
+        yield '$ does not match before a trailing newline after a shorthand class' => ['pattern' => '^\d+$', 'subject' => "5\n", 'expectedToMatch' => false];
+        yield 'a newline can still be matched explicitly' => ['pattern' => '^5\n$', 'subject' => "5\n", 'expectedToMatch' => true];
     }
 }
