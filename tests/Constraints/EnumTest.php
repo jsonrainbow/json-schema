@@ -109,6 +109,10 @@ class EnumTest extends BaseTestCase
                 ]
             }',
         ];
+        yield 'Integer does not match another integer that is equal as float' => [
+            'input' => (string) PHP_INT_MAX,
+            'schema' => sprintf('{"enum": [%d]}', PHP_INT_MAX - 1),
+        ];
     }
 
     public function getValidTests(): \Generator
