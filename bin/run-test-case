@@ -49,6 +49,7 @@ Arguments:
                 Omit the description to run every group in the file.
 
 Options:
+  -s --strict   Use the strict mode for Draft-04 too, newer drafts always use it
   -v --verbose  Also print the schema
   -h --help     Show this help
 
@@ -159,7 +160,8 @@ if ($groupDesc !== null) {
 }
 
 // Determine check mode (mirrors JsonSchemaTestSuiteTest::getCheckModeForDraft)
-$checkMode = in_array($draft, ['draft6', 'draft7', 'draft2019-09'], true)
+$strict = isset($arOptions['--strict']) || isset($arOptions['-s']);
+$checkMode = $strict || in_array($draft, ['draft6', 'draft7', 'draft2019-09'], true)
     ? Constraint::CHECK_MODE_NORMAL | Constraint::CHECK_MODE_STRICT
     : Constraint::CHECK_MODE_NORMAL;
 

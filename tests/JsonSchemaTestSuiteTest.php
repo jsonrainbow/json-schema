@@ -85,11 +85,7 @@ class JsonSchemaTestSuiteTest extends TestCase
                             $test->valid ? 'valid' : 'invalid'
                         );
 
-                        if ($this->shouldNotYieldTest($name)) {
-                            continue;
-                        }
-
-                        yield $name => [
+                        $case = [
                             'testCaseDescription' => $testCase->description,
                             'testDescription' => $test->description,
                             'schema' => $testCase->schema,
@@ -98,6 +94,16 @@ class JsonSchemaTestSuiteTest extends TestCase
                             'draft' => DraftIdentifiers::fromConstraintName($baseDraftName),
                             'expectedValidationResult' => $test->valid,
                         ];
+
+                        if (!$this->shouldNotYieldTest($name)) {
+                            yield $name => $case;
+                        }
+
+                        // Draft-04 is validated by the legacy constraints by default, and by its own constraint set in strict mode
+                        $strictName = $name . ' (strict mode)';
+                        if ($baseDraftName === 'draft4' && !$this->shouldNotYieldTest($strictName)) {
+                            yield $strictName => array_merge($case, ['checkMode' => $case['checkMode'] | Constraint::CHECK_MODE_STRICT]);
+                        }
                     }
                 }
             }
@@ -125,6 +131,13 @@ class JsonSchemaTestSuiteTest extends TestCase
     private function shouldNotYieldTest(string $name): bool
     {
         $skip = [
+            // Draft-04 in strict mode: PHP does not natively support arbitrary-precision integers and its float precision differs from the ECMAScript model
+            '[draft4/optional/bignum.json]: integer: a bignum is an integer is expected to be valid (strict mode)',
+            '[draft4/optional/bignum.json]: integer: a negative bignum is an integer is expected to be valid (strict mode)',
+            '[draft4/optional/bignum.json]: multipleOf with integers above 2^53: 1e20 is not multiple of 3 is expected to be invalid (strict mode)',
+            '[draft4/optional/float-overflow.json]: all integers are multiples of 0.5, if overflow is handled: valid if optional overflow handling is implemented is expected to be valid (strict mode)',
+            // Draft-04 in strict mode: the format implementation shares the limitations of the other drafts
+            '[draft4/optional/format/hostname.json]: validation of host names: exceeds maximum overall length (256) is expected to be invalid (strict mode)',
             // Draft 2019-09 complex constraints, which aren't supported initially
             '[draft2019-09/recursiveRef.json]: $recursiveRef without $recursiveAnchor works like $ref: recursive mismatch is expected to be invalid',
             '[draft2019-09/recursiveRef.json]: $recursiveRef without using nesting: integer does not match as a property value is expected to be invalid',
@@ -307,6 +320,7 @@ class JsonSchemaTestSuiteTest extends TestCase
 
         if ($this->is32Bit()) {
             $skip[] = '[draft4/multipleOf.json]: small multiple of large integer: any integer is a multiple of 1e-8 is expected to be valid'; // Test case contains a number which doesn't fit in 32 bits
+            $skip[] = '[draft4/multipleOf.json]: small multiple of large integer: any integer is a multiple of 1e-8 is expected to be valid (strict mode)';
         }
 
         return in_array($name, $skip, true);
