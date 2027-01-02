@@ -309,19 +309,7 @@ class UriRetriever implements BaseUriRetrieverInterface
      */
     public function resolve($uri, $baseUri = null)
     {
-        $components = $this->parse($uri);
-        $path = $components['path'];
-
-        if ((array_key_exists('scheme', $components)) && ('http' === $components['scheme'])) {
-            return $uri;
-        }
-
-        $baseComponents = $this->parse($baseUri);
-        $basePath = $baseComponents['path'];
-
-        $baseComponents['path'] = UriResolver::combineRelativePathWithBasePath($path, $basePath);
-
-        return $this->generate($baseComponents);
+        return (new UriResolver())->resolve($uri, $baseUri);
     }
 
     /**

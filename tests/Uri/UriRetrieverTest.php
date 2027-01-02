@@ -222,7 +222,7 @@ EOF;
         // RFC 3986 section 5.2.4: the parent segment climbs past the root, so it is
         // discarded instead of making the reference unresolvable
         $this->assertEquals(
-            'http://example.org/schema.json',
+            'http://example.org/schema.json#',
             $retriever->resolve('../schema.json#', 'http://example.org/schema.json#')
         );
     }
@@ -487,6 +487,14 @@ EOF;
         return [
             ['blue', 'http://example.com/red', 'http://example.com/blue'],
             ['blue', 'http://example.com/', 'http://example.com/blue'],
+            'absolute https reference' => ['https://example.org/blue', 'http://example.com/red', 'https://example.org/blue'],
+            'absolute reference without a base' => ['https://example.org/blue', null, 'https://example.org/blue'],
+            'absolute urn reference' => ['urn:example:blue', 'http://example.com/red', 'urn:example:blue'],
+            'reference with a query' => ['blue?a=1', 'http://example.com/red', 'http://example.com/blue?a=1'],
+            'reference with a fragment' => ['blue#/a', 'http://example.com/red', 'http://example.com/blue#/a'],
+            'fragment only' => ['#/a', 'http://example.com/red', 'http://example.com/red#/a'],
+            'base with a query and a fragment' => ['blue', 'http://example.com/red?a=1#b', 'http://example.com/blue'],
+            'base without a path' => ['blue', 'http://example.com', 'http://example.com/blue'],
         ];
     }
 

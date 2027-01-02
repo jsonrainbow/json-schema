@@ -826,11 +826,6 @@ parameters:
 			path: src/JsonSchema/Uri/UriRetriever.php
 
 		-
-			message: "#^Parameter \\#1 \\$uri of method JsonSchema\\\\Uri\\\\UriRetriever\\:\\:parse\\(\\) expects string, string\\|null given\\.$#"
-			count: 1
-			path: src/JsonSchema/Uri/UriRetriever.php
-
-		-
 			message: "#^Property JsonSchema\\\\Uri\\\\UriRetriever\\:\\:\\$allowedInvalidContentTypeEndpoints type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: src/JsonSchema/Uri/UriRetriever.php
