@@ -64,6 +64,22 @@ class DivisibleByTest extends BaseTestCase
                 }
             }'
         ];
+        yield 'Value very close to a multiple' => [
+            '{"value": 8.75000000000001}',
+            '{
+                "properties": {
+                    "value": {"type": "number", "divisibleBy": 0.25}
+                }
+            }'
+        ];
+        yield 'Value very close to a multiple with multipleOf' => [
+            '{"value": 8.75000000000001}',
+            '{
+                "properties": {
+                    "value": {"type": "number", "multipleOf": 0.25}
+                }
+            }'
+        ];
     }
 
     public function getValidTests(): \Generator
@@ -99,6 +115,22 @@ class DivisibleByTest extends BaseTestCase
             '{
                 "properties": {
                     "value": {"type": "number", "divisibleBy": 0.02}
+                }
+            }'
+        ];
+        yield 'Large decimal' => [
+            '{"value": 1000000.07}',
+            '{
+                "properties": {
+                    "value": {"type": "number", "divisibleBy": 0.01}
+                }
+            }'
+        ];
+        yield 'Large decimal with multipleOf' => [
+            '{"value": 1000000.07}',
+            '{
+                "properties": {
+                    "value": {"type": "number", "multipleOf": 0.01}
                 }
             }'
         ];

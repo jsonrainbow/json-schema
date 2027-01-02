@@ -161,21 +161,6 @@ parameters:
 			path: src/JsonSchema/Constraints/FormatConstraint.php
 
 		-
-			message: "#^Method JsonSchema\\\\Constraints\\\\NumberConstraint\\:\\:fmod\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/JsonSchema/Constraints/NumberConstraint.php
-
-		-
-			message: "#^Method JsonSchema\\\\Constraints\\\\NumberConstraint\\:\\:fmod\\(\\) has parameter \\$number1 with no type specified\\.$#"
-			count: 1
-			path: src/JsonSchema/Constraints/NumberConstraint.php
-
-		-
-			message: "#^Method JsonSchema\\\\Constraints\\\\NumberConstraint\\:\\:fmod\\(\\) has parameter \\$number2 with no type specified\\.$#"
-			count: 1
-			path: src/JsonSchema/Constraints/NumberConstraint.php
-
-		-
 			message: "#^Argument of an invalid type stdClass supplied for foreach, only iterables are supported\\.$#"
 			count: 1
 			path: src/JsonSchema/Constraints/ObjectConstraint.php
